@@ -18,7 +18,7 @@ jobs:
           - windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           lfs: true
 
@@ -33,7 +33,7 @@ jobs:
           CIBW_TEST_COMMAND: "pytest {project}/tests/test_core.py {project}/tests/test_inputs.py {project}/tests/test_lsp.py -v"
 
       - name: Upload wheel artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
@@ -47,7 +47,7 @@ jobs:
       id-token: write
     steps:
       - name: Download all wheel artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           merge-multiple: true
