@@ -23,7 +23,7 @@ jobs:
           lfs: true
 
       - name: Build wheels with cibuildwheel
-        uses: pypa/cibuildwheel@v3
+        uses: pypa/cibuildwheel@v4.4.0
         env:
           CIBW_BUILD: "cp311-* cp312-* cp313-* cp314-*"
           CIBW_ARCHS_LINUX: "x86_64"
