@@ -32,7 +32,7 @@ typedef void (*boltffi_python_boltffi_release_class_13ringstate_ffi11BatchEngine
 static boltffi_python_boltffi_release_class_13ringstate_ffi11BatchEngine_fn boltffi_python_boltffi_release_class_13ringstate_ffi11BatchEngine = NULL;
 typedef uint64_t (*boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine5build_fn)(uint64_t);
 static boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine5build_fn boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine5build = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
+typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
 static boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile_fn boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4eval_fn)(uint64_t, const uint8_t *, uintptr_t, FfiBuf_u8 *);
 static boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4eval_fn boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4eval = NULL;
@@ -44,20 +44,20 @@ typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEn
 static boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine10entity_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine10entity_col = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine8time_col_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine8time_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine8time_col = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain_fn)(uint64_t);
-static boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain_fn boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain = NULL;
+typedef uint64_t (*boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan_fn)(uint64_t);
+static boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan_fn boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan = NULL;
 typedef void (*boltffi_python_boltffi_release_class_13ringstate_ffi10LiveEngine_fn)(uint64_t);
 static boltffi_python_boltffi_release_class_13ringstate_ffi10LiveEngine_fn boltffi_python_boltffi_release_class_13ringstate_ffi10LiveEngine = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine5build_fn)(uint64_t, uint64_t *);
 static boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine5build_fn boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine5build = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
+typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
 static boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile_fn boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine3put_fn)(uint64_t, const uint8_t *, uintptr_t, FfiBuf_u8 *);
 static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine3put_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine3put = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush_fn)(uint64_t, FfiBuf_u8 *);
-static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at_fn)(uint64_t, int64_t, FfiBuf_u8 *);
-static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit_fn)(uint64_t, FfiBuf_u8 *);
+static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at_fn)(uint64_t, int64_t, FfiBuf_u8 *);
+static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4step_fn)(uint64_t, const uint8_t *, uintptr_t, FfiBuf_u8 *);
 static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4step_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4step = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine12num_entities_fn)(uint64_t, uint64_t *);
@@ -70,8 +70,8 @@ typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEng
 static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine10entity_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine10entity_col = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8time_col_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8time_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8time_col = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain_fn)(uint64_t);
-static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain = NULL;
+typedef uint64_t (*boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan_fn)(uint64_t);
+static boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan_fn boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan = NULL;
 typedef void (*boltffi_python_boltffi_release_class_13ringstate_ffi4Plan_fn)(uint64_t);
 static boltffi_python_boltffi_release_class_13ringstate_ffi4Plan_fn boltffi_python_boltffi_release_class_13ringstate_ffi4Plan = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan16input_schema_ipc_fn)(uint64_t, FfiBuf_u8 *);
@@ -84,13 +84,11 @@ typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8tim
 static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8time_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8time_col = NULL;
 typedef bool (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain_fn)(uint64_t);
-static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain = NULL;
 typedef void (*boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine_fn)(uint64_t);
 static boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine_fn boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine5build_fn)(uint64_t, uint64_t *);
 static boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine5build_fn boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine5build = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
+typedef FfiBuf_u8 (*boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
 static boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile_fn boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4step_fn)(uint64_t, const uint8_t *, uintptr_t, FfiBuf_u8 *);
 static boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4step_fn boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4step = NULL;
@@ -102,10 +100,20 @@ typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi12StreamE
 static boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine10entity_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine10entity_col = NULL;
 typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine8time_col_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine8time_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine8time_col = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain_fn)(uint64_t);
-static boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain_fn boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
+typedef uint64_t (*boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan_fn)(uint64_t);
+static boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan_fn boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi7compile_fn)(const uint8_t *, uintptr_t, const uint8_t *, uintptr_t, uint64_t *);
 static boltffi_python_boltffi_function_13ringstate_ffi7compile_fn boltffi_python_boltffi_function_13ringstate_ffi7compile = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze_fn)(const uint8_t *, uintptr_t);
+static boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze_fn boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete_fn)(const uint8_t *, uintptr_t, uint32_t);
+static boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete_fn boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover_fn)(const uint8_t *, uintptr_t, uint32_t);
+static boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover_fn boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators_fn)(void);
+static boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators_fn boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators = NULL;
+typedef FfiBuf_u8 (*boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help_fn)(const uint8_t *, uintptr_t, uint32_t);
+static boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help_fn boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help = NULL;
 
 #ifdef _WIN32
 static HMODULE boltffi_python_library_handle = NULL;
@@ -133,27 +141,26 @@ static void boltffi_python_clear_symbols(void) {
     boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine17output_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine10entity_col = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine8time_col = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain = NULL;
+    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan = NULL;
     boltffi_python_boltffi_release_class_13ringstate_ffi10LiveEngine = NULL;
     boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine5build = NULL;
     boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine3put = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at = NULL;
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit = NULL;
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4step = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine12num_entities = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine16input_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine17output_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine10entity_col = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8time_col = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain = NULL;
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan = NULL;
     boltffi_python_boltffi_release_class_13ringstate_ffi4Plan = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi4Plan16input_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi4Plan17output_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi4Plan10entity_col = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8time_col = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain = NULL;
     boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine = NULL;
     boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine5build = NULL;
     boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile = NULL;
@@ -162,8 +169,13 @@ static void boltffi_python_clear_symbols(void) {
     boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine17output_schema_ipc = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine10entity_col = NULL;
     boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine8time_col = NULL;
-    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain = NULL;
+    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan = NULL;
     boltffi_python_boltffi_function_13ringstate_ffi7compile = NULL;
+    boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze = NULL;
+    boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete = NULL;
+    boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover = NULL;
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators = NULL;
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help = NULL;
 }
 
 static void boltffi_python_unload_library(void) {
@@ -383,13 +395,13 @@ static int boltffi_python_bind_symbols(void) {
         return 0;
     }
 #ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi11BatchEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi11BatchEngine4plan");
 #else
-    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi11BatchEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi11BatchEngine4plan");
 #endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan == NULL) {
         boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi11BatchEngine7explain");
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi11BatchEngine4plan");
         return 0;
     }
 #ifdef _WIN32
@@ -433,23 +445,23 @@ static int boltffi_python_bind_symbols(void) {
         return 0;
     }
 #ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine5flush");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine6commit");
 #else
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine5flush");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine6commit");
 #endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit == NULL) {
         boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine5flush");
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine6commit");
         return 0;
     }
 #ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at");
 #else
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at");
 #endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at == NULL) {
         boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at");
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at");
         return 0;
     }
 #ifdef _WIN32
@@ -513,13 +525,13 @@ static int boltffi_python_bind_symbols(void) {
         return 0;
     }
 #ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine4plan");
 #else
-    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi10LiveEngine4plan");
 #endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan == NULL) {
         boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine7explain");
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi10LiveEngine4plan");
         return 0;
     }
 #ifdef _WIN32
@@ -580,16 +592,6 @@ static int boltffi_python_bind_symbols(void) {
     if (boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming == NULL) {
         boltffi_python_unload_library();
         PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi4Plan12is_streaming");
-        return 0;
-    }
-#ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi4Plan7explain");
-#else
-    boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi4Plan7explain");
-#endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain == NULL) {
-        boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi4Plan7explain");
         return 0;
     }
 #ifdef _WIN32
@@ -673,13 +675,13 @@ static int boltffi_python_bind_symbols(void) {
         return 0;
     }
 #ifdef _WIN32
-    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi12StreamEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi12StreamEngine4plan");
 #else
-    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain = (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi12StreamEngine7explain");
+    boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan = (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan_fn)dlsym(boltffi_python_library_handle, "boltffi_method_class_13ringstate_ffi12StreamEngine4plan");
 #endif
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan == NULL) {
         boltffi_python_unload_library();
-        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi12StreamEngine7explain");
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_method_class_13ringstate_ffi12StreamEngine4plan");
         return 0;
     }
 #ifdef _WIN32
@@ -690,6 +692,56 @@ static int boltffi_python_bind_symbols(void) {
     if (boltffi_python_boltffi_function_13ringstate_ffi7compile == NULL) {
         boltffi_python_unload_library();
         PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi7compile");
+        return 0;
+    }
+#ifdef _WIN32
+    boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze = (boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi11lsp_analyze");
+#else
+    boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze = (boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze_fn)dlsym(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi11lsp_analyze");
+#endif
+    if (boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze == NULL) {
+        boltffi_python_unload_library();
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi11lsp_analyze");
+        return 0;
+    }
+#ifdef _WIN32
+    boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete = (boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi12lsp_complete");
+#else
+    boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete = (boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete_fn)dlsym(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi12lsp_complete");
+#endif
+    if (boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete == NULL) {
+        boltffi_python_unload_library();
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi12lsp_complete");
+        return 0;
+    }
+#ifdef _WIN32
+    boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover = (boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi9lsp_hover");
+#else
+    boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover = (boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover_fn)dlsym(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi9lsp_hover");
+#endif
+    if (boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover == NULL) {
+        boltffi_python_unload_library();
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi9lsp_hover");
+        return 0;
+    }
+#ifdef _WIN32
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators = (boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi18lsp_list_operators");
+#else
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators = (boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators_fn)dlsym(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi18lsp_list_operators");
+#endif
+    if (boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators == NULL) {
+        boltffi_python_unload_library();
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi18lsp_list_operators");
+        return 0;
+    }
+#ifdef _WIN32
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help = (boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help_fn)GetProcAddress(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi18lsp_signature_help");
+#else
+    boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help = (boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help_fn)dlsym(boltffi_python_library_handle, "boltffi_function_13ringstate_ffi18lsp_signature_help");
+#endif
+    if (boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help == NULL) {
+        boltffi_python_unload_library();
+        PyErr_SetString(PyExc_ImportError, "failed to resolve native symbol " "boltffi_function_13ringstate_ffi18lsp_signature_help");
         return 0;
     }
     return 1;
@@ -929,13 +981,29 @@ static PyObject *boltffi_python_decode_read_89cd31291d2aefa4(const uint8_t *ptr,
     return boltffi_python_decode_wire_codec("read_89cd31291d2aefa4", ptr, len);
 }
 
+static PyObject *boltffi_python_decode_read_cd4d7a681a037659(const uint8_t *ptr, uintptr_t len) {
+    return boltffi_python_decode_wire_codec("read_cd4d7a681a037659", ptr, len);
+}
+
+static PyObject *boltffi_python_decode_read_2d52ce5fc3cdb9c8(const uint8_t *ptr, uintptr_t len) {
+    return boltffi_python_decode_wire_codec("read_2d52ce5fc3cdb9c8", ptr, len);
+}
+
+static PyObject *boltffi_python_decode_read_b0eb35c9288f2488(const uint8_t *ptr, uintptr_t len) {
+    return boltffi_python_decode_wire_codec("read_b0eb35c9288f2488", ptr, len);
+}
+
+static PyObject *boltffi_python_decode_read_8d2d829a1f45e1bf(const uint8_t *ptr, uintptr_t len) {
+    return boltffi_python_decode_wire_codec("read_8d2d829a1f45e1bf", ptr, len);
+}
+
+static PyObject *boltffi_python_decode_read_90db39e22b305a3b(const uint8_t *ptr, uintptr_t len) {
+    return boltffi_python_decode_wire_codec("read_90db39e22b305a3b", ptr, len);
+}
+
 
 static int boltffi_python_encode_write_7cf4c304d4c7a5ce(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
     return boltffi_python_encode_wire_codec("write_7cf4c304d4c7a5ce", value, out_wire, out_ptr, out_len);
-}
-
-static int boltffi_python_encode_write_def8b8a79a4416f0(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
-    return boltffi_python_encode_wire_codec("write_def8b8a79a4416f0", value, out_wire, out_ptr, out_len);
 }
 
 static int boltffi_python_encode_write_f5eec98f979feeb7(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
@@ -1268,6 +1336,37 @@ static PyObject *boltffi_python_box_bool(bool value) {
 
 
 
+static int boltffi_python_parse_u32(PyObject *value, uint32_t *out) {
+    unsigned long long parsed = PyLong_AsUnsignedLongLong(value);
+    if (parsed == (unsigned long long)-1 && PyErr_Occurred()) {
+        return 0;
+    }
+    if (parsed > UINT32_MAX) {
+        PyErr_SetString(PyExc_OverflowError, "expected u32");
+        return 0;
+    }
+    *out = (uint32_t)parsed;
+    return 1;
+}
+
+static PyObject *boltffi_python_box_u32(uint32_t value) {
+    return PyLong_FromUnsignedLong((unsigned long)value);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 static int boltffi_python_parse_i64(PyObject *value, int64_t *out) {
     long long parsed = PyLong_AsLongLong(value);
@@ -1507,6 +1606,983 @@ done:
 }
 
 
+static PyObject *boltffi_python_lsp_completion_item_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_completion_item(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_completion_item() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_completion_item_type, args[0], "LspCompletionItem")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_completion_item(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    uint8_t *bytes = NULL;
+    uintptr_t wire_len = 0;
+    boltffi_python_wire_writer writer = {0};
+    int ok = 0;
+    PyObject *label_value = NULL;
+    PyObject *kind_value = NULL;
+    PyObject *detail_value = NULL;
+    PyObject *documentation_value = NULL;
+    PyObject *insert_text_value = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_completion_item_type, "LspCompletionItem")) {
+        goto done;
+    }
+    label_value = boltffi_python_get_record_field(value, "LspCompletionItem", "label");
+    if (label_value == NULL) {
+        goto done;
+    }
+    kind_value = boltffi_python_get_record_field(value, "LspCompletionItem", "kind");
+    if (kind_value == NULL) {
+        goto done;
+    }
+    detail_value = boltffi_python_get_record_field(value, "LspCompletionItem", "detail");
+    if (detail_value == NULL) {
+        goto done;
+    }
+    documentation_value = boltffi_python_get_record_field(value, "LspCompletionItem", "documentation");
+    if (documentation_value == NULL) {
+        goto done;
+    }
+    insert_text_value = boltffi_python_get_record_field(value, "LspCompletionItem", "insert_text");
+    if (insert_text_value == NULL) {
+        goto done;
+    }
+    {
+        PyObject *field_value = label_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = kind_value;
+        if (!boltffi_python_wire_add(&wire_len, 4)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = detail_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = documentation_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = insert_text_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    wire = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)wire_len);
+    if (wire == NULL) {
+        goto done;
+    }
+    bytes = (uint8_t *)PyBytes_AS_STRING(wire);
+    writer.ptr = bytes;
+    writer.len = wire_len;
+    writer.offset = 0;
+    {
+        PyObject *field_value = label_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = kind_value;
+        uint32_t parsed = 0;
+        if (!boltffi_python_parse_u32(field_value, &parsed)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)parsed)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = detail_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = documentation_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = insert_text_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    if (writer.offset != writer.len) {
+        PyErr_SetString(PyExc_RuntimeError, "wire writer produced wrong byte count");
+        goto done;
+    }
+    *out_wire = wire;
+    *out_ptr = bytes;
+    *out_len = wire_len;
+    wire = NULL;
+    ok = 1;
+done:
+    Py_XDECREF(wire);
+    Py_XDECREF(label_value);
+    Py_XDECREF(kind_value);
+    Py_XDECREF(detail_value);
+    Py_XDECREF(documentation_value);
+    Py_XDECREF(insert_text_value);
+    return ok;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_completion_item_read(boltffi_python_wire_reader *reader) {
+    PyObject *result = NULL;
+    PyObject *values[5] = {0};
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[0] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[0] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t decoded = 0;
+        uint32_t bytes = 0;
+        if (!boltffi_python_wire_reader_u32(reader, &bytes)) {
+            goto done;
+        }
+        decoded = bytes;
+        values[1] = boltffi_python_box_u32(decoded);
+        if (values[1] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[2] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[2] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[3] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[3] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[4] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[4] == NULL) {
+            goto done;
+        }
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_completion_item_type, "LspCompletionItem")) {
+        goto done;
+    }
+    result = PyObject_Vectorcall(boltffi_python_lsp_completion_item_type, values, 5, NULL);
+done:
+    Py_XDECREF(values[0]);
+    Py_XDECREF(values[1]);
+    Py_XDECREF(values[2]);
+    Py_XDECREF(values[3]);
+    Py_XDECREF(values[4]);
+    return result;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_completion_item(FfiBuf_u8 buffer) {
+    PyObject *result = NULL;
+    boltffi_python_wire_reader reader = {0};
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    reader.ptr = buffer.ptr;
+    reader.len = buffer.len;
+    reader.offset = 0;
+    result = boltffi_python_decode_owned_lsp_completion_item_read(&reader);
+    if (result != NULL && reader.offset != reader.len) {
+        Py_CLEAR(result);
+        PyErr_SetString(PyExc_ValueError, "trailing BoltFFI wire bytes");
+    }
+done:
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+static PyObject *boltffi_python_lsp_diagnostic_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_diagnostic(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_diagnostic() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_diagnostic_type, args[0], "LspDiagnostic")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_diagnostic(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_diagnostic_type, "LspDiagnostic")) {
+        return 0;
+    }
+    wire = PyObject_CallMethod(value, "_boltffi_wire", NULL);
+    if (wire == NULL) {
+        return 0;
+    }
+    if (!PyBytes_Check(wire)) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_TypeError, "LspDiagnostic._boltffi_wire() must return bytes");
+        return 0;
+    }
+    if (PyBytes_GET_SIZE(wire) > PY_SSIZE_T_MAX) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_OverflowError, "LspDiagnostic wire payload is too large");
+        return 0;
+    }
+    *out_wire = wire;
+    *out_ptr = (const uint8_t *)PyBytes_AS_STRING(wire);
+    *out_len = (uintptr_t)PyBytes_GET_SIZE(wire);
+    return 1;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_diagnostic(FfiBuf_u8 buffer) {
+    PyObject *wire = NULL;
+    PyObject *result = NULL;
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    wire = PyBytes_FromStringAndSize((const char *)buffer.ptr, (Py_ssize_t)buffer.len);
+    if (wire == NULL) {
+        goto done;
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_diagnostic_type, "LspDiagnostic")) {
+        goto done;
+    }
+    result = PyObject_CallMethod(boltffi_python_lsp_diagnostic_type, "_boltffi_from_wire", "O", wire);
+done:
+    Py_XDECREF(wire);
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+static PyObject *boltffi_python_lsp_hover_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_hover(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_hover() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_hover_type, args[0], "LspHover")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_hover(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    uint8_t *bytes = NULL;
+    uintptr_t wire_len = 0;
+    boltffi_python_wire_writer writer = {0};
+    int ok = 0;
+    PyObject *contents_markdown_value = NULL;
+    PyObject *start_byte_value = NULL;
+    PyObject *end_byte_value = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_hover_type, "LspHover")) {
+        goto done;
+    }
+    contents_markdown_value = boltffi_python_get_record_field(value, "LspHover", "contents_markdown");
+    if (contents_markdown_value == NULL) {
+        goto done;
+    }
+    start_byte_value = boltffi_python_get_record_field(value, "LspHover", "start_byte");
+    if (start_byte_value == NULL) {
+        goto done;
+    }
+    end_byte_value = boltffi_python_get_record_field(value, "LspHover", "end_byte");
+    if (end_byte_value == NULL) {
+        goto done;
+    }
+    {
+        PyObject *field_value = contents_markdown_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = start_byte_value;
+        if (!boltffi_python_wire_add(&wire_len, 4)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = end_byte_value;
+        if (!boltffi_python_wire_add(&wire_len, 4)) {
+            goto done;
+        }
+    }
+    wire = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)wire_len);
+    if (wire == NULL) {
+        goto done;
+    }
+    bytes = (uint8_t *)PyBytes_AS_STRING(wire);
+    writer.ptr = bytes;
+    writer.len = wire_len;
+    writer.offset = 0;
+    {
+        PyObject *field_value = contents_markdown_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = start_byte_value;
+        uint32_t parsed = 0;
+        if (!boltffi_python_parse_u32(field_value, &parsed)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)parsed)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = end_byte_value;
+        uint32_t parsed = 0;
+        if (!boltffi_python_parse_u32(field_value, &parsed)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)parsed)) {
+            goto done;
+        }
+    }
+    if (writer.offset != writer.len) {
+        PyErr_SetString(PyExc_RuntimeError, "wire writer produced wrong byte count");
+        goto done;
+    }
+    *out_wire = wire;
+    *out_ptr = bytes;
+    *out_len = wire_len;
+    wire = NULL;
+    ok = 1;
+done:
+    Py_XDECREF(wire);
+    Py_XDECREF(contents_markdown_value);
+    Py_XDECREF(start_byte_value);
+    Py_XDECREF(end_byte_value);
+    return ok;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_hover_read(boltffi_python_wire_reader *reader) {
+    PyObject *result = NULL;
+    PyObject *values[3] = {0};
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[0] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[0] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t decoded = 0;
+        uint32_t bytes = 0;
+        if (!boltffi_python_wire_reader_u32(reader, &bytes)) {
+            goto done;
+        }
+        decoded = bytes;
+        values[1] = boltffi_python_box_u32(decoded);
+        if (values[1] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t decoded = 0;
+        uint32_t bytes = 0;
+        if (!boltffi_python_wire_reader_u32(reader, &bytes)) {
+            goto done;
+        }
+        decoded = bytes;
+        values[2] = boltffi_python_box_u32(decoded);
+        if (values[2] == NULL) {
+            goto done;
+        }
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_hover_type, "LspHover")) {
+        goto done;
+    }
+    result = PyObject_Vectorcall(boltffi_python_lsp_hover_type, values, 3, NULL);
+done:
+    Py_XDECREF(values[0]);
+    Py_XDECREF(values[1]);
+    Py_XDECREF(values[2]);
+    return result;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_hover(FfiBuf_u8 buffer) {
+    PyObject *result = NULL;
+    boltffi_python_wire_reader reader = {0};
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    reader.ptr = buffer.ptr;
+    reader.len = buffer.len;
+    reader.offset = 0;
+    result = boltffi_python_decode_owned_lsp_hover_read(&reader);
+    if (result != NULL && reader.offset != reader.len) {
+        Py_CLEAR(result);
+        PyErr_SetString(PyExc_ValueError, "trailing BoltFFI wire bytes");
+    }
+done:
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+static PyObject *boltffi_python_lsp_operator_doc_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_operator_doc(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_operator_doc() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_operator_doc_type, args[0], "LspOperatorDoc")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_operator_doc(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_operator_doc_type, "LspOperatorDoc")) {
+        return 0;
+    }
+    wire = PyObject_CallMethod(value, "_boltffi_wire", NULL);
+    if (wire == NULL) {
+        return 0;
+    }
+    if (!PyBytes_Check(wire)) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_TypeError, "LspOperatorDoc._boltffi_wire() must return bytes");
+        return 0;
+    }
+    if (PyBytes_GET_SIZE(wire) > PY_SSIZE_T_MAX) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_OverflowError, "LspOperatorDoc wire payload is too large");
+        return 0;
+    }
+    *out_wire = wire;
+    *out_ptr = (const uint8_t *)PyBytes_AS_STRING(wire);
+    *out_len = (uintptr_t)PyBytes_GET_SIZE(wire);
+    return 1;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_operator_doc(FfiBuf_u8 buffer) {
+    PyObject *wire = NULL;
+    PyObject *result = NULL;
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    wire = PyBytes_FromStringAndSize((const char *)buffer.ptr, (Py_ssize_t)buffer.len);
+    if (wire == NULL) {
+        goto done;
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_operator_doc_type, "LspOperatorDoc")) {
+        goto done;
+    }
+    result = PyObject_CallMethod(boltffi_python_lsp_operator_doc_type, "_boltffi_from_wire", "O", wire);
+done:
+    Py_XDECREF(wire);
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+static PyObject *boltffi_python_lsp_param_info_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_param_info(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_param_info() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_param_info_type, args[0], "LspParamInfo")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_param_info(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    uint8_t *bytes = NULL;
+    uintptr_t wire_len = 0;
+    boltffi_python_wire_writer writer = {0};
+    int ok = 0;
+    PyObject *label_value = NULL;
+    PyObject *documentation_value = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_param_info_type, "LspParamInfo")) {
+        goto done;
+    }
+    label_value = boltffi_python_get_record_field(value, "LspParamInfo", "label");
+    if (label_value == NULL) {
+        goto done;
+    }
+    documentation_value = boltffi_python_get_record_field(value, "LspParamInfo", "documentation");
+    if (documentation_value == NULL) {
+        goto done;
+    }
+    {
+        PyObject *field_value = label_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = documentation_value;
+        Py_ssize_t utf8_len = 0;
+        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
+            goto done;
+        }
+        if (utf8_len > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "string field is too large");
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    wire = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)wire_len);
+    if (wire == NULL) {
+        goto done;
+    }
+    bytes = (uint8_t *)PyBytes_AS_STRING(wire);
+    writer.ptr = bytes;
+    writer.len = wire_len;
+    writer.offset = 0;
+    {
+        PyObject *field_value = label_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    {
+        PyObject *field_value = documentation_value;
+        Py_ssize_t utf8_len = 0;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
+        if (utf8 == NULL) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
+            goto done;
+        }
+    }
+    if (writer.offset != writer.len) {
+        PyErr_SetString(PyExc_RuntimeError, "wire writer produced wrong byte count");
+        goto done;
+    }
+    *out_wire = wire;
+    *out_ptr = bytes;
+    *out_len = wire_len;
+    wire = NULL;
+    ok = 1;
+done:
+    Py_XDECREF(wire);
+    Py_XDECREF(label_value);
+    Py_XDECREF(documentation_value);
+    return ok;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_param_info_read(boltffi_python_wire_reader *reader) {
+    PyObject *result = NULL;
+    PyObject *values[2] = {0};
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[0] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[0] == NULL) {
+            goto done;
+        }
+    }
+    {
+        uint32_t len = 0;
+        const uint8_t *bytes = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
+            goto done;
+        }
+        values[1] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
+        if (values[1] == NULL) {
+            goto done;
+        }
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_param_info_type, "LspParamInfo")) {
+        goto done;
+    }
+    result = PyObject_Vectorcall(boltffi_python_lsp_param_info_type, values, 2, NULL);
+done:
+    Py_XDECREF(values[0]);
+    Py_XDECREF(values[1]);
+    return result;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_param_info(FfiBuf_u8 buffer) {
+    PyObject *result = NULL;
+    boltffi_python_wire_reader reader = {0};
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    reader.ptr = buffer.ptr;
+    reader.len = buffer.len;
+    reader.offset = 0;
+    result = boltffi_python_decode_owned_lsp_param_info_read(&reader);
+    if (result != NULL && reader.offset != reader.len) {
+        Py_CLEAR(result);
+        PyErr_SetString(PyExc_ValueError, "trailing BoltFFI wire bytes");
+    }
+done:
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+static PyObject *boltffi_python_lsp_signature_help_type = NULL;
+
+static PyObject *boltffi_python_wrapper_register_lsp_signature_help(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "_register_lsp_signature_help() takes 1 positional argument but %zd were given", nargs);
+        return NULL;
+    }
+    if (!boltffi_python_store_registered_type(&boltffi_python_lsp_signature_help_type, args[0], "LspSignatureHelp")) {
+        return NULL;
+    }
+    Py_RETURN_NONE;
+}
+
+
+static int boltffi_python_wire_lsp_signature_help(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    PyObject *wire = NULL;
+    if (!boltffi_python_expect_type_instance(value, boltffi_python_lsp_signature_help_type, "LspSignatureHelp")) {
+        return 0;
+    }
+    wire = PyObject_CallMethod(value, "_boltffi_wire", NULL);
+    if (wire == NULL) {
+        return 0;
+    }
+    if (!PyBytes_Check(wire)) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_TypeError, "LspSignatureHelp._boltffi_wire() must return bytes");
+        return 0;
+    }
+    if (PyBytes_GET_SIZE(wire) > PY_SSIZE_T_MAX) {
+        Py_DECREF(wire);
+        PyErr_SetString(PyExc_OverflowError, "LspSignatureHelp wire payload is too large");
+        return 0;
+    }
+    *out_wire = wire;
+    *out_ptr = (const uint8_t *)PyBytes_AS_STRING(wire);
+    *out_len = (uintptr_t)PyBytes_GET_SIZE(wire);
+    return 1;
+}
+
+static PyObject *boltffi_python_decode_owned_lsp_signature_help(FfiBuf_u8 buffer) {
+    PyObject *wire = NULL;
+    PyObject *result = NULL;
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    wire = PyBytes_FromStringAndSize((const char *)buffer.ptr, (Py_ssize_t)buffer.len);
+    if (wire == NULL) {
+        goto done;
+    }
+    if (!boltffi_python_expect_registered_type(boltffi_python_lsp_signature_help_type, "LspSignatureHelp")) {
+        goto done;
+    }
+    result = PyObject_CallMethod(boltffi_python_lsp_signature_help_type, "_boltffi_from_wire", "O", wire);
+done:
+    Py_XDECREF(wire);
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
+
+
+
+static int boltffi_python_wire_vec_lsp_completion_item(PyObject *value, PyObject **out_wire, const uint8_t **out_ptr, uintptr_t *out_len) {
+    typedef struct {
+        PyObject *wire;
+        const uint8_t *ptr;
+        uintptr_t len;
+    } item_wire;
+    PyObject *sequence = NULL;
+    item_wire *items = NULL;
+    PyObject *wire = NULL;
+    boltffi_python_wire_writer writer;
+    uintptr_t wire_len = 4;
+    Py_ssize_t item_count = 0;
+    Py_ssize_t index = 0;
+    int ok = 0;
+    sequence = PySequence_Fast(value, "expected sequence");
+    if (sequence == NULL) {
+        return 0;
+    }
+    item_count = PySequence_Fast_GET_SIZE(sequence);
+    if (item_count > UINT32_MAX) {
+        PyErr_SetString(PyExc_OverflowError, "sequence too large to encode");
+        goto done;
+    }
+    if (item_count > 0) {
+        items = PyMem_Calloc((size_t)item_count, sizeof(item_wire));
+        if (items == NULL) {
+            PyErr_NoMemory();
+            goto done;
+        }
+    }
+    for (index = 0; index < item_count; index += 1) {
+        if (!boltffi_python_wire_lsp_completion_item(PySequence_Fast_GET_ITEM(sequence, index), &items[index].wire, &items[index].ptr, &items[index].len)) {
+            goto done;
+        }
+        if (!boltffi_python_wire_add(&wire_len, items[index].len)) {
+            goto done;
+        }
+    }
+    wire = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)wire_len);
+    if (wire == NULL) {
+        goto done;
+    }
+    writer.ptr = (uint8_t *)PyBytes_AS_STRING(wire);
+    writer.len = wire_len;
+    writer.offset = 0;
+    if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)item_count)) {
+        goto done;
+    }
+    for (index = 0; index < item_count; index += 1) {
+        if (!boltffi_python_wire_writer_write(&writer, items[index].ptr, items[index].len)) {
+            goto done;
+        }
+    }
+    *out_wire = wire;
+    *out_ptr = (const uint8_t *)PyBytes_AS_STRING(wire);
+    *out_len = wire_len;
+    wire = NULL;
+    ok = 1;
+done:
+    Py_XDECREF(wire);
+    if (items != NULL) {
+        for (index = 0; index < item_count; index += 1) {
+            Py_XDECREF(items[index].wire);
+        }
+        PyMem_Free(items);
+    }
+    Py_DECREF(sequence);
+    return ok;
+}
+
+static PyObject *boltffi_python_decode_owned_vec_lsp_completion_item(FfiBuf_u8 buffer) {
+    boltffi_python_wire_reader reader;
+    PyObject *result = NULL;
+    PyObject *item = NULL;
+    uint32_t item_count = 0;
+    Py_ssize_t count = 0;
+    Py_ssize_t index = 0;
+    if (!boltffi_python_validate_owned_memory(buffer)) {
+        goto done;
+    }
+    reader.ptr = buffer.ptr;
+    reader.len = buffer.len;
+    reader.offset = 0;
+    if (!boltffi_python_wire_reader_u32(&reader, &item_count)) {
+        goto done;
+    }
+    if (item_count > (uint32_t)PY_SSIZE_T_MAX) {
+        PyErr_SetString(PyExc_OverflowError, "native sequence is too large");
+        goto done;
+    }
+    count = (Py_ssize_t)item_count;
+    result = PyList_New(count);
+    if (result == NULL) {
+        goto done;
+    }
+    for (index = 0; index < count; index += 1) {
+        item = boltffi_python_decode_owned_lsp_completion_item_read(&reader);
+        if (item == NULL) {
+            Py_CLEAR(result);
+            goto done;
+        }
+        PyList_SET_ITEM(result, index, item);
+        item = NULL;
+    }
+    if (reader.offset != reader.len) {
+        PyErr_SetString(PyExc_ValueError, "trailing BoltFFI wire bytes");
+        Py_CLEAR(result);
+    }
+done:
+    boltffi_python_release_owned_buffer(buffer);
+    return result;
+}
+
 
 
 
@@ -1564,9 +2640,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *script_wire = NULL;
     const uint8_t *script_ptr = NULL;
     uintptr_t script_len = 0;
-    PyObject *schema_ipc_wire = NULL;
-    const uint8_t *schema_ipc_ptr = NULL;
-    uintptr_t schema_ipc_len = 0;
     PyObject *options_wire = NULL;
     const uint8_t *options_ptr = NULL;
     uintptr_t options_len = 0;
@@ -1575,8 +2648,8 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *error = NULL;
     PyObject *result = NULL;
     (void)self;
-    if (nargs != 3) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_batch_engine_compile() takes 3 positional arguments but %zd were given", nargs);
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "_boltffi_batch_engine_compile() takes 2 positional arguments but %zd were given", nargs);
         goto done;
     }
     if (boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile == NULL) {
@@ -1586,14 +2659,11 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
         goto done;
     }
-    if (!boltffi_python_wire_bytes(args[1], &schema_ipc_wire, &schema_ipc_ptr, &schema_ipc_len)) {
-        goto done;
-    }
-    if (!boltffi_python_wire_raw(args[2], &options_wire, &options_ptr, &options_len)) {
+    if (!boltffi_python_wire_raw(args[1], &options_wire, &options_ptr, &options_len)) {
         goto done;
     }
 
-    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile(script_ptr, script_len, schema_ipc_ptr, schema_ipc_len, options_ptr, options_len, &return_success);
+    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi11BatchEngine7compile(script_ptr, script_len, options_ptr, options_len, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -1604,7 +2674,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     result = boltffi_python_box_u64(return_success);
 done:
     Py_XDECREF(script_wire);
-    Py_XDECREF(schema_ipc_wire);
     Py_XDECREF(options_wire);
     Py_XDECREF(error);
     return result;
@@ -1808,15 +2877,15 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine7explain(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine4plan(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
     PyObject *result = NULL;
     (void)self;
     if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_batch_engine_explain() takes 1 positional arguments but %zd were given", nargs);
+        PyErr_Format(PyExc_TypeError, "_boltffi_batch_engine_plan() takes 1 positional arguments but %zd were given", nargs);
         goto done;
     }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan == NULL) {
         PyErr_SetString(PyExc_ImportError, "native library is not initialized");
         goto done;
     }
@@ -1834,7 +2903,7 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    result = boltffi_python_decode_owned_utf8(boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine7explain(receiver));
+    result = boltffi_python_box_u64(boltffi_python_boltffi_method_class_13ringstate_ffi11BatchEngine4plan(receiver));
 done:
     return result;
 }
@@ -1904,9 +2973,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *script_wire = NULL;
     const uint8_t *script_ptr = NULL;
     uintptr_t script_len = 0;
-    PyObject *schema_ipc_wire = NULL;
-    const uint8_t *schema_ipc_ptr = NULL;
-    uintptr_t schema_ipc_len = 0;
     PyObject *options_wire = NULL;
     const uint8_t *options_ptr = NULL;
     uintptr_t options_len = 0;
@@ -1915,8 +2981,8 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *error = NULL;
     PyObject *result = NULL;
     (void)self;
-    if (nargs != 3) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_compile() takes 3 positional arguments but %zd were given", nargs);
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_compile() takes 2 positional arguments but %zd were given", nargs);
         goto done;
     }
     if (boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile == NULL) {
@@ -1926,14 +2992,11 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
         goto done;
     }
-    if (!boltffi_python_wire_bytes(args[1], &schema_ipc_wire, &schema_ipc_ptr, &schema_ipc_len)) {
-        goto done;
-    }
-    if (!boltffi_python_wire_raw(args[2], &options_wire, &options_ptr, &options_len)) {
+    if (!boltffi_python_wire_raw(args[1], &options_wire, &options_ptr, &options_len)) {
         goto done;
     }
 
-    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile(script_ptr, script_len, schema_ipc_ptr, schema_ipc_len, options_ptr, options_len, &return_success);
+    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi10LiveEngine7compile(script_ptr, script_len, options_ptr, options_len, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -1944,7 +3007,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     result = boltffi_python_box_u64(return_success);
 done:
     Py_XDECREF(script_wire);
-    Py_XDECREF(schema_ipc_wire);
     Py_XDECREF(options_wire);
     Py_XDECREF(error);
     return result;
@@ -2000,7 +3062,7 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine5flush(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine6commit(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
     FfiBuf_u8 return_success;
     FfiBuf_u8 return_error = {0};
@@ -2008,10 +3070,10 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
     PyObject *result = NULL;
     (void)self;
     if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_flush() takes 1 positional arguments but %zd were given", nargs);
+        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_commit() takes 1 positional arguments but %zd were given", nargs);
         goto done;
     }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit == NULL) {
         PyErr_SetString(PyExc_ImportError, "native library is not initialized");
         goto done;
     }
@@ -2029,7 +3091,7 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    return_error = boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine5flush(receiver, &return_success);
+    return_error = boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine6commit(receiver, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -2043,7 +3105,7 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
     int64_t ts;
     FfiBuf_u8 return_success;
@@ -2052,10 +3114,10 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
     PyObject *result = NULL;
     (void)self;
     if (nargs != 2) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_flush_at() takes 2 positional arguments but %zd were given", nargs);
+        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_commit_at() takes 2 positional arguments but %zd were given", nargs);
         goto done;
     }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at == NULL) {
         PyErr_SetString(PyExc_ImportError, "native library is not initialized");
         goto done;
     }
@@ -2076,7 +3138,7 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    return_error = boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at(receiver, ts, &return_success);
+    return_error = boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at(receiver, ts, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -2331,15 +3393,15 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine7explain(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine4plan(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
     PyObject *result = NULL;
     (void)self;
     if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_explain() takes 1 positional arguments but %zd were given", nargs);
+        PyErr_Format(PyExc_TypeError, "_boltffi_live_engine_plan() takes 1 positional arguments but %zd were given", nargs);
         goto done;
     }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan == NULL) {
         PyErr_SetString(PyExc_ImportError, "native library is not initialized");
         goto done;
     }
@@ -2357,7 +3419,7 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    result = boltffi_python_decode_owned_utf8(boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine7explain(receiver));
+    result = boltffi_python_box_u64(boltffi_python_boltffi_method_class_13ringstate_ffi10LiveEngine4plan(receiver));
 done:
     return result;
 }
@@ -2559,37 +3621,6 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan7explain(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
-    uint64_t receiver = {0};
-    PyObject *result = NULL;
-    (void)self;
-    if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_plan_explain() takes 1 positional arguments but %zd were given", nargs);
-        goto done;
-    }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain == NULL) {
-        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
-        goto done;
-    }
-
-    {
-        PyObject *__boltffi_class_owner = args[0];
-        PyObject *__boltffi_class_handle = PyObject_GetAttrString(__boltffi_class_owner, "_handle");
-        if (__boltffi_class_handle == NULL) goto done;
-        if (__boltffi_class_handle == Py_None) {
-            Py_DECREF(__boltffi_class_handle);
-            PyErr_SetString(PyExc_ValueError, "receiver has been moved or released");
-            goto done;
-        }
-        int __boltffi_class_valid = boltffi_python_parse_u64(__boltffi_class_handle, &receiver);
-        Py_DECREF(__boltffi_class_handle);
-        if (!__boltffi_class_valid) goto done;
-    }
-    result = boltffi_python_decode_owned_utf8(boltffi_python_boltffi_method_class_13ringstate_ffi4Plan7explain(receiver));
-done:
-    return result;
-}
-
 static PyObject *boltffi_python_callable_wrapper_boltffi_release_class_13ringstate_ffi12StreamEngine(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t handle;
     (void)self;
@@ -2655,9 +3686,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *script_wire = NULL;
     const uint8_t *script_ptr = NULL;
     uintptr_t script_len = 0;
-    PyObject *schema_ipc_wire = NULL;
-    const uint8_t *schema_ipc_ptr = NULL;
-    uintptr_t schema_ipc_len = 0;
     PyObject *options_wire = NULL;
     const uint8_t *options_ptr = NULL;
     uintptr_t options_len = 0;
@@ -2666,8 +3694,8 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     PyObject *error = NULL;
     PyObject *result = NULL;
     (void)self;
-    if (nargs != 3) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_stream_engine_compile() takes 3 positional arguments but %zd were given", nargs);
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "_boltffi_stream_engine_compile() takes 2 positional arguments but %zd were given", nargs);
         goto done;
     }
     if (boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile == NULL) {
@@ -2677,14 +3705,11 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
         goto done;
     }
-    if (!boltffi_python_wire_bytes(args[1], &schema_ipc_wire, &schema_ipc_ptr, &schema_ipc_len)) {
-        goto done;
-    }
-    if (!boltffi_python_wire_raw(args[2], &options_wire, &options_ptr, &options_len)) {
+    if (!boltffi_python_wire_raw(args[1], &options_wire, &options_ptr, &options_len)) {
         goto done;
     }
 
-    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile(script_ptr, script_len, schema_ipc_ptr, schema_ipc_len, options_ptr, options_len, &return_success);
+    return_error = boltffi_python_boltffi_init_class_13ringstate_ffi12StreamEngine7compile(script_ptr, script_len, options_ptr, options_len, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -2695,7 +3720,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_
     result = boltffi_python_box_u64(return_success);
 done:
     Py_XDECREF(script_wire);
-    Py_XDECREF(schema_ipc_wire);
     Py_XDECREF(options_wire);
     Py_XDECREF(error);
     return result;
@@ -2899,15 +3923,15 @@ done:
     return result;
 }
 
-static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine7explain(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine4plan(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
     PyObject *result = NULL;
     (void)self;
     if (nargs != 1) {
-        PyErr_Format(PyExc_TypeError, "_boltffi_stream_engine_explain() takes 1 positional arguments but %zd were given", nargs);
+        PyErr_Format(PyExc_TypeError, "_boltffi_stream_engine_plan() takes 1 positional arguments but %zd were given", nargs);
         goto done;
     }
-    if (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain == NULL) {
+    if (boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan == NULL) {
         PyErr_SetString(PyExc_ImportError, "native library is not initialized");
         goto done;
     }
@@ -2925,7 +3949,7 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    result = boltffi_python_decode_owned_utf8(boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine7explain(receiver));
+    result = boltffi_python_box_u64(boltffi_python_boltffi_method_class_13ringstate_ffi12StreamEngine4plan(receiver));
 done:
     return result;
 }
@@ -2938,6 +3962,12 @@ static int boltffi_python_bind_host_state(void) {
 static void boltffi_python_release_host_state(void) {
     Py_CLEAR(boltffi_python_compile_options_type);
     Py_CLEAR(boltffi_python_ffi_error_type);
+    Py_CLEAR(boltffi_python_lsp_completion_item_type);
+    Py_CLEAR(boltffi_python_lsp_diagnostic_type);
+    Py_CLEAR(boltffi_python_lsp_hover_type);
+    Py_CLEAR(boltffi_python_lsp_operator_doc_type);
+    Py_CLEAR(boltffi_python_lsp_param_info_type);
+    Py_CLEAR(boltffi_python_lsp_signature_help_type);
 
     Py_CLEAR(boltffi_python_wire_codecs);
 
@@ -2948,9 +3978,6 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ff
     PyObject *script_wire = NULL;
     const uint8_t *script_ptr = NULL;
     uintptr_t script_len = 0;
-    PyObject *schema_ipc_wire = NULL;
-    const uint8_t *schema_ipc_ptr = NULL;
-    uintptr_t schema_ipc_len = 0;
     PyObject *options_wire = NULL;
     const uint8_t *options_ptr = NULL;
     uintptr_t options_len = 0;
@@ -2959,8 +3986,8 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ff
     PyObject *error = NULL;
     PyObject *result = NULL;
     (void)self;
-    if (nargs != 3) {
-        PyErr_Format(PyExc_TypeError, "compile() takes 3 positional arguments but %zd were given", nargs);
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "compile() takes 2 positional arguments but %zd were given", nargs);
         goto done;
     }
     if (boltffi_python_boltffi_function_13ringstate_ffi7compile == NULL) {
@@ -2970,14 +3997,11 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ff
     if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
         goto done;
     }
-    if (!boltffi_python_wire_bytes(args[1], &schema_ipc_wire, &schema_ipc_ptr, &schema_ipc_len)) {
-        goto done;
-    }
-    if (!boltffi_python_wire_raw(args[2], &options_wire, &options_ptr, &options_len)) {
+    if (!boltffi_python_wire_raw(args[1], &options_wire, &options_ptr, &options_len)) {
         goto done;
     }
 
-    return_error = boltffi_python_boltffi_function_13ringstate_ffi7compile(script_ptr, script_len, schema_ipc_ptr, schema_ipc_len, options_ptr, options_len, &return_success);
+    return_error = boltffi_python_boltffi_function_13ringstate_ffi7compile(script_ptr, script_len, options_ptr, options_len, &return_success);
     if (return_error.len != 0) {
         error = boltffi_python_decode_owned_raw_wire(return_error);
         if (error != NULL) {
@@ -2988,9 +4012,138 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ff
     result = boltffi_python_box_u64(return_success);
 done:
     Py_XDECREF(script_wire);
-    Py_XDECREF(schema_ipc_wire);
     Py_XDECREF(options_wire);
     Py_XDECREF(error);
+    return result;
+}
+
+
+static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi11lsp_analyze(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    PyObject *script_wire = NULL;
+    const uint8_t *script_ptr = NULL;
+    uintptr_t script_len = 0;
+    PyObject *result = NULL;
+    (void)self;
+    if (nargs != 1) {
+        PyErr_Format(PyExc_TypeError, "lsp_analyze() takes 1 positional arguments but %zd were given", nargs);
+        goto done;
+    }
+    if (boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze == NULL) {
+        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
+        goto done;
+    }
+    if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
+        goto done;
+    }
+
+    result = boltffi_python_decode_owned_raw_wire(boltffi_python_boltffi_function_13ringstate_ffi11lsp_analyze(script_ptr, script_len));
+done:
+    Py_XDECREF(script_wire);
+    return result;
+}
+
+
+static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi12lsp_complete(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    PyObject *script_wire = NULL;
+    const uint8_t *script_ptr = NULL;
+    uintptr_t script_len = 0;
+    uint32_t byte_offset;
+    PyObject *result = NULL;
+    (void)self;
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "lsp_complete() takes 2 positional arguments but %zd were given", nargs);
+        goto done;
+    }
+    if (boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete == NULL) {
+        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
+        goto done;
+    }
+    if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
+        goto done;
+    }
+    if (!boltffi_python_parse_u32(args[1], &byte_offset)) {
+        goto done;
+    }
+
+    result = boltffi_python_decode_owned_vec_lsp_completion_item(boltffi_python_boltffi_function_13ringstate_ffi12lsp_complete(script_ptr, script_len, byte_offset));
+done:
+    Py_XDECREF(script_wire);
+    return result;
+}
+
+
+static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi9lsp_hover(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    PyObject *script_wire = NULL;
+    const uint8_t *script_ptr = NULL;
+    uintptr_t script_len = 0;
+    uint32_t byte_offset;
+    PyObject *result = NULL;
+    (void)self;
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "lsp_hover() takes 2 positional arguments but %zd were given", nargs);
+        goto done;
+    }
+    if (boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover == NULL) {
+        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
+        goto done;
+    }
+    if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
+        goto done;
+    }
+    if (!boltffi_python_parse_u32(args[1], &byte_offset)) {
+        goto done;
+    }
+
+    result = boltffi_python_decode_owned_raw_wire(boltffi_python_boltffi_function_13ringstate_ffi9lsp_hover(script_ptr, script_len, byte_offset));
+done:
+    Py_XDECREF(script_wire);
+    return result;
+}
+
+
+static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi18lsp_list_operators(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    PyObject *result = NULL;
+    (void)self;
+    if (nargs != 0) {
+        PyErr_Format(PyExc_TypeError, "lsp_list_operators() takes 0 positional arguments but %zd were given", nargs);
+        goto done;
+    }
+    if (boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators == NULL) {
+        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
+        goto done;
+    }
+
+    result = boltffi_python_decode_owned_raw_wire(boltffi_python_boltffi_function_13ringstate_ffi18lsp_list_operators());
+done:
+    return result;
+}
+
+
+static PyObject *boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi18lsp_signature_help(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
+    PyObject *script_wire = NULL;
+    const uint8_t *script_ptr = NULL;
+    uintptr_t script_len = 0;
+    uint32_t byte_offset;
+    PyObject *result = NULL;
+    (void)self;
+    if (nargs != 2) {
+        PyErr_Format(PyExc_TypeError, "lsp_signature_help() takes 2 positional arguments but %zd were given", nargs);
+        goto done;
+    }
+    if (boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help == NULL) {
+        PyErr_SetString(PyExc_ImportError, "native library is not initialized");
+        goto done;
+    }
+    if (!boltffi_python_wire_string(args[0], &script_wire, &script_ptr, &script_len)) {
+        goto done;
+    }
+    if (!boltffi_python_parse_u32(args[1], &byte_offset)) {
+        goto done;
+    }
+
+    result = boltffi_python_decode_owned_raw_wire(boltffi_python_boltffi_function_13ringstate_ffi18lsp_signature_help(script_ptr, script_len, byte_offset));
+done:
+    Py_XDECREF(script_wire);
     return result;
 }
 
@@ -3003,6 +4156,12 @@ static PyMethodDef boltffi_python_methods[] = {
     {"_initialize_loader", (PyCFunction)boltffi_python_initialize_loader, METH_O, NULL},
     {"_register_compile_options", (PyCFunction)boltffi_python_wrapper_register_compile_options, METH_FASTCALL, NULL},
     {"_register_ffi_error", (PyCFunction)boltffi_python_wrapper_register_ffi_error, METH_FASTCALL, NULL},
+    {"_register_lsp_completion_item", (PyCFunction)boltffi_python_wrapper_register_lsp_completion_item, METH_FASTCALL, NULL},
+    {"_register_lsp_diagnostic", (PyCFunction)boltffi_python_wrapper_register_lsp_diagnostic, METH_FASTCALL, NULL},
+    {"_register_lsp_hover", (PyCFunction)boltffi_python_wrapper_register_lsp_hover, METH_FASTCALL, NULL},
+    {"_register_lsp_operator_doc", (PyCFunction)boltffi_python_wrapper_register_lsp_operator_doc, METH_FASTCALL, NULL},
+    {"_register_lsp_param_info", (PyCFunction)boltffi_python_wrapper_register_lsp_param_info, METH_FASTCALL, NULL},
+    {"_register_lsp_signature_help", (PyCFunction)boltffi_python_wrapper_register_lsp_signature_help, METH_FASTCALL, NULL},
     {"_boltffi_batch_engine_release", (PyCFunction)boltffi_python_callable_wrapper_boltffi_release_class_13ringstate_ffi11BatchEngine, METH_FASTCALL, NULL},
     {"_boltffi_batch_engine_build", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi11BatchEngine5build, METH_FASTCALL, NULL},
     {"_boltffi_batch_engine_compile", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi11BatchEngine7compile, METH_FASTCALL, NULL},
@@ -3011,27 +4170,26 @@ static PyMethodDef boltffi_python_methods[] = {
     {"_boltffi_batch_engine_output_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine17output_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_batch_engine_entity_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine10entity_col, METH_FASTCALL, NULL},
     {"_boltffi_batch_engine_time_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine8time_col, METH_FASTCALL, NULL},
-    {"_boltffi_batch_engine_explain", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine7explain, METH_FASTCALL, NULL},
+    {"_boltffi_batch_engine_plan", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi11BatchEngine4plan, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_release", (PyCFunction)boltffi_python_callable_wrapper_boltffi_release_class_13ringstate_ffi10LiveEngine, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_build", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi10LiveEngine5build, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_compile", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi10LiveEngine7compile, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_put", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine3put, METH_FASTCALL, NULL},
-    {"_boltffi_live_engine_flush", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine5flush, METH_FASTCALL, NULL},
-    {"_boltffi_live_engine_flush_at", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine8flush_at, METH_FASTCALL, NULL},
+    {"_boltffi_live_engine_commit", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine6commit, METH_FASTCALL, NULL},
+    {"_boltffi_live_engine_commit_at", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_step", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine4step, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_num_entities", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine12num_entities, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_input_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine16input_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_output_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine17output_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_entity_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine10entity_col, METH_FASTCALL, NULL},
     {"_boltffi_live_engine_time_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine8time_col, METH_FASTCALL, NULL},
-    {"_boltffi_live_engine_explain", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine7explain, METH_FASTCALL, NULL},
+    {"_boltffi_live_engine_plan", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi10LiveEngine4plan, METH_FASTCALL, NULL},
     {"_boltffi_plan_release", (PyCFunction)boltffi_python_callable_wrapper_boltffi_release_class_13ringstate_ffi4Plan, METH_FASTCALL, NULL},
     {"_boltffi_plan_input_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan16input_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_plan_output_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan17output_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_plan_entity_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan10entity_col, METH_FASTCALL, NULL},
     {"_boltffi_plan_time_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan8time_col, METH_FASTCALL, NULL},
     {"_boltffi_plan_is_streaming", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan12is_streaming, METH_FASTCALL, NULL},
-    {"_boltffi_plan_explain", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan7explain, METH_FASTCALL, NULL},
     {"_boltffi_stream_engine_release", (PyCFunction)boltffi_python_callable_wrapper_boltffi_release_class_13ringstate_ffi12StreamEngine, METH_FASTCALL, NULL},
     {"_boltffi_stream_engine_build", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi12StreamEngine5build, METH_FASTCALL, NULL},
     {"_boltffi_stream_engine_compile", (PyCFunction)boltffi_python_callable_wrapper_boltffi_init_class_13ringstate_ffi12StreamEngine7compile, METH_FASTCALL, NULL},
@@ -3040,8 +4198,13 @@ static PyMethodDef boltffi_python_methods[] = {
     {"_boltffi_stream_engine_output_schema_ipc", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine17output_schema_ipc, METH_FASTCALL, NULL},
     {"_boltffi_stream_engine_entity_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine10entity_col, METH_FASTCALL, NULL},
     {"_boltffi_stream_engine_time_col", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine8time_col, METH_FASTCALL, NULL},
-    {"_boltffi_stream_engine_explain", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine7explain, METH_FASTCALL, NULL},
+    {"_boltffi_stream_engine_plan", (PyCFunction)boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi12StreamEngine4plan, METH_FASTCALL, NULL},
     {"compile", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi7compile, METH_FASTCALL, NULL},
+    {"lsp_analyze", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi11lsp_analyze, METH_FASTCALL, NULL},
+    {"lsp_complete", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi12lsp_complete, METH_FASTCALL, NULL},
+    {"lsp_hover", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi9lsp_hover, METH_FASTCALL, NULL},
+    {"lsp_list_operators", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi18lsp_list_operators, METH_FASTCALL, NULL},
+    {"lsp_signature_help", (PyCFunction)boltffi_python_callable_wrapper_boltffi_function_13ringstate_ffi18lsp_signature_help, METH_FASTCALL, NULL},
     {NULL, NULL, 0, NULL}
 };
 

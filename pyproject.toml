@@ -1,13 +1,23 @@
 [build-system]
-requires = ["setuptools>=68", "wheel>=0.43"]
+requires = ["setuptools>=77", "wheel>=0.43"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ringstate"
 version = "0.1.0"
-description = "Pure-Arrow Python bindings for the RingState factor computation engine"
+description = "Unified batch, streaming, and live time-series and cross-sectional compute engine for Python"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["pyarrow>=21.0"]
 
+[project.scripts]
+ringstate-lsp = "ringstate.lsp:main"
+
+[project.urls]
+Homepage = "https://jitrs.github.io/ringstate-docs/"
+Documentation = "https://jitrs.github.io/ringstate-docs/"
+Repository = "https://github.com/jitrs/ringstate-py"
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "polars>=1.0"]
+dev = ["pytest>=8.0"]

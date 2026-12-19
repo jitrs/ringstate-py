@@ -404,19 +404,47 @@ def _boltffi_read_89cd31291d2aefa4(data: bytes):
 _native._register_wire_codec("read_89cd31291d2aefa4", _boltffi_read_89cd31291d2aefa4)
 
 
+def _boltffi_read_cd4d7a681a037659(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspDiagnostic._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_cd4d7a681a037659", _boltffi_read_cd4d7a681a037659)
+
+
+def _boltffi_read_2d52ce5fc3cdb9c8(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspCompletionItem._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_2d52ce5fc3cdb9c8", _boltffi_read_2d52ce5fc3cdb9c8)
+
+
+def _boltffi_read_b0eb35c9288f2488(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspHover._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_b0eb35c9288f2488", _boltffi_read_b0eb35c9288f2488)
+
+
+def _boltffi_read_8d2d829a1f45e1bf(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspOperatorDoc._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_8d2d829a1f45e1bf", _boltffi_read_8d2d829a1f45e1bf)
+
+
+def _boltffi_read_90db39e22b305a3b(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspSignatureHelp._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_90db39e22b305a3b", _boltffi_read_90db39e22b305a3b)
+
+
 
 def _boltffi_write_7cf4c304d4c7a5ce(script) -> bytes:
     return _boltffi_wire_string(script)
 
 
 _native._register_wire_codec("write_7cf4c304d4c7a5ce", _boltffi_write_7cf4c304d4c7a5ce)
-
-
-def _boltffi_write_def8b8a79a4416f0(schema_ipc) -> bytes:
-    return _boltffi_wire_bytes(schema_ipc)
-
-
-_native._register_wire_codec("write_def8b8a79a4416f0", _boltffi_write_def8b8a79a4416f0)
 
 
 def _boltffi_write_f5eec98f979feeb7(options) -> bytes:
@@ -437,20 +465,16 @@ _native._register_wire_codec("write_6864fe2eb04c3198", _boltffi_write_6864fe2eb0
 
 @dataclass(frozen=True, slots=True)
 class CompileOptions:
-    """Compilation options exported as a BoltFFI value record."""
+    """Compilation options for a RingState script."""
     fast_math: bool
-    egg_iter_limit: int | None
-    egg_node_limit: int | None
-    entity_col: str | None
-    time_col: str | None
+    opt_iter_limit: int | None
+    opt_node_limit: int | None
 
     def _boltffi_wire(self) -> bytes:
         return b"".join((
             _boltffi_wire_bool(self.fast_math),
-            _boltffi_wire_optional(self.egg_iter_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
-            _boltffi_wire_optional(self.egg_node_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
-            _boltffi_wire_optional(self.entity_col, lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
-            _boltffi_wire_optional(self.time_col, lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+            _boltffi_wire_optional(self.opt_iter_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
+            _boltffi_wire_optional(self.opt_node_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
         ))
 
     @classmethod
@@ -467,10 +491,8 @@ class CompileOptions:
     def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "CompileOptions":
         return cls(
             fast_math=reader.bool(),
-            egg_iter_limit=reader.optional(lambda: reader.u32()),
-            egg_node_limit=reader.optional(lambda: reader.u32()),
-            entity_col=reader.optional(lambda: reader.string()),
-            time_col=reader.optional(lambda: reader.string()),
+            opt_iter_limit=reader.optional(lambda: reader.u32()),
+            opt_node_limit=reader.optional(lambda: reader.u32()),
         )
 
 
@@ -480,7 +502,7 @@ _native._register_compile_options(CompileOptions)
 
 @dataclass(frozen=True, slots=True)
 class FfiError:
-    """Error returned across the BoltFFI boundary."""
+    """Error returned across the language binding boundary."""
     message: str
 
     def _boltffi_wire(self) -> bytes:
@@ -517,9 +539,271 @@ class FfiErrorException(RuntimeError):
 
 
 
+@dataclass(frozen=True, slots=True)
+class LspCompletionItem:
+    """Autocomplete suggestion returned by `lsp_complete`."""
+    label: str
+    kind: int
+    """Matches LSP CompletionItemKind (2=Method, 3=Function, 5=Field, 6=Variable, 14=Keyword)."""
+    detail: str
+    documentation: str
+    insert_text: str
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.label),
+            _boltffi_wire_u32(self.kind),
+            _boltffi_wire_string(self.detail),
+            _boltffi_wire_string(self.documentation),
+            _boltffi_wire_string(self.insert_text),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspCompletionItem":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspCompletionItem":
+        return cls(
+            label=reader.string(),
+            kind=reader.u32(),
+            detail=reader.string(),
+            documentation=reader.string(),
+            insert_text=reader.string(),
+        )
+
+
+_native._register_lsp_completion_item(LspCompletionItem)
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspDiagnostic:
+    """Structured diagnostic returned by `lsp_analyze`."""
+    code: str
+    severity: int
+    """1=Error, 2=Warning, 3=Information, 4=Hint (matches LSP DiagnosticSeverity)."""
+    start_byte: int
+    end_byte: int
+    line: int
+    """1-based line number."""
+    col: int
+    """1-based column number."""
+    message: str
+    hint: str | None
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.code),
+            _boltffi_wire_u32(self.severity),
+            _boltffi_wire_u32(self.start_byte),
+            _boltffi_wire_u32(self.end_byte),
+            _boltffi_wire_u32(self.line),
+            _boltffi_wire_u32(self.col),
+            _boltffi_wire_string(self.message),
+            _boltffi_wire_optional(self.hint, lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspDiagnostic":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspDiagnostic":
+        return cls(
+            code=reader.string(),
+            severity=reader.u32(),
+            start_byte=reader.u32(),
+            end_byte=reader.u32(),
+            line=reader.u32(),
+            col=reader.u32(),
+            message=reader.string(),
+            hint=reader.optional(lambda: reader.string()),
+        )
+
+
+_native._register_lsp_diagnostic(LspDiagnostic)
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspHover:
+    """Hover documentation returned by `lsp_hover`."""
+    contents_markdown: str
+    start_byte: int
+    end_byte: int
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.contents_markdown),
+            _boltffi_wire_u32(self.start_byte),
+            _boltffi_wire_u32(self.end_byte),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspHover":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspHover":
+        return cls(
+            contents_markdown=reader.string(),
+            start_byte=reader.u32(),
+            end_byte=reader.u32(),
+        )
+
+
+_native._register_lsp_hover(LspHover)
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspOperatorDoc:
+    """Declarative operator documentation entry returned by `lsp_list_operators`."""
+    name: str
+    aliases: list[str]
+    category: str
+    signature: str
+    summary: str
+    over_policy: str
+    streaming: str
+    parameters: list[LspParamInfo]
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.name),
+            _boltffi_wire_sequence(self.aliases, len(self.aliases), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+            _boltffi_wire_string(self.category),
+            _boltffi_wire_string(self.signature),
+            _boltffi_wire_string(self.summary),
+            _boltffi_wire_string(self.over_policy),
+            _boltffi_wire_string(self.streaming),
+            _boltffi_wire_sequence(self.parameters, len(self.parameters), lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspOperatorDoc":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspOperatorDoc":
+        return cls(
+            name=reader.string(),
+            aliases=reader.sequence(lambda: reader.string()),
+            category=reader.string(),
+            signature=reader.string(),
+            summary=reader.string(),
+            over_policy=reader.string(),
+            streaming=reader.string(),
+            parameters=reader.sequence(lambda: LspParamInfo._boltffi_from_reader(reader)),
+        )
+
+
+_native._register_lsp_operator_doc(LspOperatorDoc)
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspParamInfo:
+    """Parameter metadata inside [`LspSignatureHelp`]."""
+    label: str
+    documentation: str
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.label),
+            _boltffi_wire_string(self.documentation),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspParamInfo":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspParamInfo":
+        return cls(
+            label=reader.string(),
+            documentation=reader.string(),
+        )
+
+
+_native._register_lsp_param_info(LspParamInfo)
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspSignatureHelp:
+    """Signature help returned by `lsp_signature_help`."""
+    label: str
+    documentation: str
+    parameters: list[LspParamInfo]
+    active_parameter: int
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.label),
+            _boltffi_wire_string(self.documentation),
+            _boltffi_wire_sequence(self.parameters, len(self.parameters), lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()),
+            _boltffi_wire_u32(self.active_parameter),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "LspSignatureHelp":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "LspSignatureHelp":
+        return cls(
+            label=reader.string(),
+            documentation=reader.string(),
+            parameters=reader.sequence(lambda: LspParamInfo._boltffi_from_reader(reader)),
+            active_parameter=reader.u32(),
+        )
+
+
+_native._register_lsp_signature_help(LspSignatureHelp)
+
+
+
 
 class BatchEngine:
-    """Native-only batch evaluation engine backed by Polars + `ringstate-ops`."""
+    """Native batch evaluation engine for full multi-entity time-series and cross-sectional tables."""
     __slots__ = ("_handle",)
 
 
@@ -545,9 +829,11 @@ class BatchEngine:
         return BatchEngine._from_handle(_native._boltffi_batch_engine_build(plan))
 
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "BatchEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`BatchEngine`]."""
-        return BatchEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_compile(script, schema_ipc, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+    def compile(cls, script: str, options: CompileOptions | None) -> "BatchEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`BatchEngine`].
+        """
+        return BatchEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def eval(self, ipc_bytes: bytes) -> bytes:
         """Evaluate the compiled plan over an Arrow IPC stream buffer in batch mode."""
@@ -569,16 +855,16 @@ class BatchEngine:
         """Configured timestamp column name."""
         return _native._boltffi_batch_engine_time_col(self)
 
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
-        return _native._boltffi_batch_engine_explain(self)
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
+        return Plan._from_handle(_native._boltffi_batch_engine_plan(self))
 
 
 
 
 class LiveEngine:
-    """Stateful Semantic-B live-table evaluator supporting 1-entity `put` previews
-    and null-padded cross-section `flush` / `flush_at`.
+    """Stateful live evaluator supporting single-entity `put` previews
+    and cross-section `commit` / `commit_at` commits.
     """
     __slots__ = ("_handle",)
 
@@ -605,30 +891,32 @@ class LiveEngine:
         return LiveEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_build(plan)))
 
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "LiveEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`LiveEngine`]."""
-        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_compile(script, schema_ipc, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+    def compile(cls, script: str, options: CompileOptions | None) -> "LiveEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`LiveEngine`].
+        """
+        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def put(self, ipc_bytes: bytes) -> bytes:
-        """Ingest a 1-row single-entity Arrow IPC update with Semantic-B intra-bar revision
-        preview (cross-section output columns are filled with `null`).
+        """Ingest a single-entity Arrow IPC update for real-time preview
+        (cross-section output columns are filled with `null`).
         """
         return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_put(self, ipc_bytes))
 
-    def flush(self) -> bytes:
+    def commit(self) -> bytes:
         """Seal and align all registered entities at the latest pending timestamp,
         null-padding missing entities, and run the full staged DAG including cross-section ops.
         """
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_flush(self))
+        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_commit(self))
 
-    def flush_at(self, ts: int) -> bytes:
+    def commit_at(self, ts: int) -> bytes:
         """Seal and align all registered entities at explicit timestamp `ts`."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_flush_at(self, ts))
+        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_commit_at(self, ts))
 
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the live engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream.
 
-        Returns an error without mutating state if there is uncommitted `put` data; call `flush` first.
+        Returns an error without mutating state if there is uncommitted `put` data; call `commit` first.
         """
         return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_step(self, ipc_bytes))
 
@@ -652,9 +940,9 @@ class LiveEngine:
         """Configured timestamp column name."""
         return _native._boltffi_live_engine_time_col(self)
 
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
-        return _native._boltffi_live_engine_explain(self)
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
+        return Plan._from_handle(_native._boltffi_live_engine_plan(self))
 
 
 
@@ -700,10 +988,6 @@ class Plan:
         """Whether this plan is admissible in [`StreamEngine`] and [`LiveEngine`]."""
         return _native._boltffi_plan_is_streaming(self)
 
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
-        return _native._boltffi_plan_explain(self)
-
 
 
 
@@ -734,9 +1018,11 @@ class StreamEngine:
         return StreamEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_build(plan)))
 
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "StreamEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`StreamEngine`]."""
-        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_compile(script, schema_ipc, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+    def compile(cls, script: str, options: CompileOptions | None) -> "StreamEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`StreamEngine`].
+        """
+        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the streaming engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream."""
@@ -758,9 +1044,9 @@ class StreamEngine:
         """Configured timestamp column name."""
         return _native._boltffi_stream_engine_time_col(self)
 
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
-        return _native._boltffi_stream_engine_explain(self)
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
+        return Plan._from_handle(_native._boltffi_stream_engine_plan(self))
 
 
 
@@ -768,9 +1054,28 @@ class StreamEngine:
 
 
 
-def compile(script: str, schema_ipc: bytes, options: CompileOptions | None) -> Plan:
-    """Compile a RingState script against an Arrow IPC schema stream into a reusable [`Plan`]."""
-    return Plan._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native.compile(script, schema_ipc, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+def compile(script: str, options: CompileOptions | None) -> Plan:
+    """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+    into a reusable [`Plan`].
+    """
+    return Plan._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native.compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+def lsp_analyze(script: str) -> list[LspDiagnostic]:
+    """Analyze a RingState DSL script (declaring `schema { ... }`, `key entity`, and `key time`)
+    and return all diagnostics.
+    """
+    return _boltffi_read_wire(_native.lsp_analyze(script), lambda reader: reader.sequence(lambda: LspDiagnostic._boltffi_from_reader(reader)))
+def lsp_complete(script: str, byte_offset: int) -> list[LspCompletionItem]:
+    """Compute context-aware autocomplete suggestions at a UTF-8 byte offset."""
+    return _native.lsp_complete(script, byte_offset)
+def lsp_hover(script: str, byte_offset: int) -> LspHover | None:
+    """Compute hover documentation at a UTF-8 byte offset."""
+    return _boltffi_read_wire(_native.lsp_hover(script, byte_offset), lambda reader: reader.optional(lambda: LspHover._boltffi_from_reader(reader)))
+def lsp_list_operators() -> list[LspOperatorDoc]:
+    """Export the complete catalog of RingState DSL operators and their parameter specs."""
+    return _boltffi_read_wire(_native.lsp_list_operators(), lambda reader: reader.sequence(lambda: LspOperatorDoc._boltffi_from_reader(reader)))
+def lsp_signature_help(script: str, byte_offset: int) -> LspSignatureHelp | None:
+    """Compute active function/method call signature help at a UTF-8 byte offset."""
+    return _boltffi_read_wire(_native.lsp_signature_help(script, byte_offset), lambda reader: reader.optional(lambda: LspSignatureHelp._boltffi_from_reader(reader)))
 
 MODULE_NAME = "_ringstate_native"
 PACKAGE_NAME = "ringstate_ffi"
@@ -783,9 +1088,20 @@ __all__ = [
     "CompileOptions",
     "FfiError",
     "FfiErrorException",
+    "LspCompletionItem",
+    "LspDiagnostic",
+    "LspHover",
+    "LspOperatorDoc",
+    "LspParamInfo",
+    "LspSignatureHelp",
     "BatchEngine",
     "LiveEngine",
     "Plan",
     "StreamEngine",
     "compile",
+    "lsp_analyze",
+    "lsp_complete",
+    "lsp_hover",
+    "lsp_list_operators",
+    "lsp_signature_help",
 ]

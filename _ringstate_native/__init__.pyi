@@ -16,18 +16,16 @@ PACKAGE_VERSION: str | None
 
 @dataclass(frozen=True, slots=True)
 class CompileOptions:
-    """Compilation options exported as a BoltFFI value record."""
+    """Compilation options for a RingState script."""
     fast_math: bool
-    egg_iter_limit: int | None
-    egg_node_limit: int | None
-    entity_col: str | None
-    time_col: str | None
+    opt_iter_limit: int | None
+    opt_node_limit: int | None
 
 
 
 @dataclass(frozen=True, slots=True)
 class FfiError:
-    """Error returned across the BoltFFI boundary."""
+    """Error returned across the language binding boundary."""
     message: str
 
 
@@ -37,10 +35,80 @@ class FfiErrorException(RuntimeError):
 
 
 
+@dataclass(frozen=True, slots=True)
+class LspCompletionItem:
+    """Autocomplete suggestion returned by `lsp_complete`."""
+    label: str
+    kind: int
+    """Matches LSP CompletionItemKind (2=Method, 3=Function, 5=Field, 6=Variable, 14=Keyword)."""
+    detail: str
+    documentation: str
+    insert_text: str
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspDiagnostic:
+    """Structured diagnostic returned by `lsp_analyze`."""
+    code: str
+    severity: int
+    """1=Error, 2=Warning, 3=Information, 4=Hint (matches LSP DiagnosticSeverity)."""
+    start_byte: int
+    end_byte: int
+    line: int
+    """1-based line number."""
+    col: int
+    """1-based column number."""
+    message: str
+    hint: str | None
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspHover:
+    """Hover documentation returned by `lsp_hover`."""
+    contents_markdown: str
+    start_byte: int
+    end_byte: int
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspOperatorDoc:
+    """Declarative operator documentation entry returned by `lsp_list_operators`."""
+    name: str
+    aliases: list[str]
+    category: str
+    signature: str
+    summary: str
+    over_policy: str
+    streaming: str
+    parameters: list[LspParamInfo]
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspParamInfo:
+    """Parameter metadata inside [`LspSignatureHelp`]."""
+    label: str
+    documentation: str
+
+
+
+@dataclass(frozen=True, slots=True)
+class LspSignatureHelp:
+    """Signature help returned by `lsp_signature_help`."""
+    label: str
+    documentation: str
+    parameters: list[LspParamInfo]
+    active_parameter: int
+
+
+
 
 
 class BatchEngine:
-    """Native-only batch evaluation engine backed by Polars + `ringstate-ops`."""
+    """Native batch evaluation engine for full multi-entity time-series and cross-sectional tables."""
     _handle: int
 
     def __init__(self) -> None: ...
@@ -52,8 +120,10 @@ class BatchEngine:
     def build(cls, plan: Plan) -> "BatchEngine":
         """Instantiate a [`BatchEngine`] from a compiled [`Plan`]."""
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "BatchEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`BatchEngine`]."""
+    def compile(cls, script: str, options: CompileOptions | None) -> "BatchEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`BatchEngine`].
+        """
     def eval(self, ipc_bytes: bytes) -> bytes:
         """Evaluate the compiled plan over an Arrow IPC stream buffer in batch mode."""
     def input_schema_ipc(self) -> bytes:
@@ -64,14 +134,14 @@ class BatchEngine:
         """Configured entity grouping column name."""
     def time_col(self) -> str:
         """Configured timestamp column name."""
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
 
 
 
 class LiveEngine:
-    """Stateful Semantic-B live-table evaluator supporting 1-entity `put` previews
-    and null-padded cross-section `flush` / `flush_at`.
+    """Stateful live evaluator supporting single-entity `put` previews
+    and cross-section `commit` / `commit_at` commits.
     """
     _handle: int
 
@@ -84,22 +154,24 @@ class LiveEngine:
     def build(cls, plan: Plan) -> "LiveEngine":
         """Instantiate a [`LiveEngine`] from a compiled [`Plan`]."""
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "LiveEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`LiveEngine`]."""
-    def put(self, ipc_bytes: bytes) -> bytes:
-        """Ingest a 1-row single-entity Arrow IPC update with Semantic-B intra-bar revision
-        preview (cross-section output columns are filled with `null`).
+    def compile(cls, script: str, options: CompileOptions | None) -> "LiveEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`LiveEngine`].
         """
-    def flush(self) -> bytes:
+    def put(self, ipc_bytes: bytes) -> bytes:
+        """Ingest a single-entity Arrow IPC update for real-time preview
+        (cross-section output columns are filled with `null`).
+        """
+    def commit(self) -> bytes:
         """Seal and align all registered entities at the latest pending timestamp,
         null-padding missing entities, and run the full staged DAG including cross-section ops.
         """
-    def flush_at(self, ts: int) -> bytes:
+    def commit_at(self, ts: int) -> bytes:
         """Seal and align all registered entities at explicit timestamp `ts`."""
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the live engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream.
 
-        Returns an error without mutating state if there is uncommitted `put` data; call `flush` first.
+        Returns an error without mutating state if there is uncommitted `put` data; call `commit` first.
         """
     def num_entities(self) -> int:
         """Number of distinct entities currently tracked in the live engine."""
@@ -111,8 +183,8 @@ class LiveEngine:
         """Configured entity grouping column name."""
     def time_col(self) -> str:
         """Configured timestamp column name."""
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
 
 
 
@@ -135,8 +207,6 @@ class Plan:
         """Configured timestamp column name."""
     def is_streaming(self) -> bool:
         """Whether this plan is admissible in [`StreamEngine`] and [`LiveEngine`]."""
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
 
 
 
@@ -153,8 +223,10 @@ class StreamEngine:
     def build(cls, plan: Plan) -> "StreamEngine":
         """Instantiate a [`StreamEngine`] from a compiled [`Plan`]."""
     @classmethod
-    def compile(cls, script: str, schema_ipc: bytes, options: CompileOptions | None) -> "StreamEngine":
-        """Compile a RingState script against an Arrow IPC schema stream into a [`StreamEngine`]."""
+    def compile(cls, script: str, options: CompileOptions | None) -> "StreamEngine":
+        """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+        into a [`StreamEngine`].
+        """
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the streaming engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream."""
     def input_schema_ipc(self) -> bytes:
@@ -165,12 +237,26 @@ class StreamEngine:
         """Configured entity grouping column name."""
     def time_col(self) -> str:
         """Configured timestamp column name."""
-    def explain(self) -> str:
-        """Deterministic human-readable explanation of the staged execution plan."""
+    def plan(self) -> Plan:
+        """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
 
 
 
 
 
-def compile(script: str, schema_ipc: bytes, options: CompileOptions | None) -> Plan:
-    """Compile a RingState script against an Arrow IPC schema stream into a reusable [`Plan`]."""
+def compile(script: str, options: CompileOptions | None) -> Plan:
+    """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
+    into a reusable [`Plan`].
+    """
+def lsp_analyze(script: str) -> list[LspDiagnostic]:
+    """Analyze a RingState DSL script (declaring `schema { ... }`, `key entity`, and `key time`)
+    and return all diagnostics.
+    """
+def lsp_complete(script: str, byte_offset: int) -> list[LspCompletionItem]:
+    """Compute context-aware autocomplete suggestions at a UTF-8 byte offset."""
+def lsp_hover(script: str, byte_offset: int) -> LspHover | None:
+    """Compute hover documentation at a UTF-8 byte offset."""
+def lsp_list_operators() -> list[LspOperatorDoc]:
+    """Export the complete catalog of RingState DSL operators and their parameter specs."""
+def lsp_signature_help(script: str, byte_offset: int) -> LspSignatureHelp | None:
+    """Compute active function/method call signature help at a UTF-8 byte offset."""

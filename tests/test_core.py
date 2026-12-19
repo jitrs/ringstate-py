@@ -1,0 +1,362 @@
+"""Self-contained core functional suite for ringstate-py (zero third-party deps beyond pyarrow).
+
+1:1 isomorphic with packages/ringstate-ts/tests/test_core.mjs for Plan, StreamEngine,
+and LiveEngine, plus Python-only BatchEngine evaluation and 3-mode bit-exact parity.
+"""
+
+from __future__ import annotations
+
+import math
+
+import pyarrow as pa
+import pytest
+import ringstate as rs
+
+PANEL_SCHEMA = pa.schema(
+    [
+        pa.field("timestamp", pa.int64()),
+        pa.field("symbol", pa.string()),
+        pa.field("close", pa.float64()),
+        pa.field("high", pa.float64()),
+        pa.field("low", pa.float64()),
+        pa.field("unused", pa.float64()),
+    ]
+)
+
+ROLLING_AND_CS_SCRIPT = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+ma2 = MEAN($close, 2).over("symbol")
+cs_rank = RANK(ma2).over("timestamp")
+"""
+
+DOMAIN_SCRIPT = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+    high: Float64
+    low: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+const W = 4
+let ret1 = PCT_CHANGE($close, 1).over("symbol")
+ma_w = MEAN($close, W).over("symbol")
+std_w = STD($close, W).over("symbol")
+ema_w = EMA($close, W).over("symbol")
+beta_hl = BETA($high, $low, W).over("symbol")
+r2_hl = RSQUARE_XY($high, $low, W).over("symbol")
+cs_mean = MEAN(ma_w).over("timestamp")
+cs_rank = RANK(ma_w).over("timestamp")
+for k in [2, 3] {
+    lag_{k} = LAG($close, k).over("symbol")
+}
+"""
+
+OPTION_SCRIPT = """
+schema {
+    timestamp: Int64
+    symbol: String
+    spot: Float64
+    strike: Float64
+    tau: Float64
+    rate: Float64
+    div_yield: Float64
+    vol: Float64
+    is_call: Bool
+}
+key entity = "symbol"
+key time = "timestamp"
+
+price = OPT_PRICE($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+delta = OPT_DELTA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+gamma = OPT_GAMMA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+"""
+
+
+def _sample_panel_table() -> pa.Table:
+    return pa.table(
+        {
+            "timestamp": pa.array([1, 1, 2, 2, 3, 3, 4, 4], type=pa.int64()),
+            "symbol": pa.array(["A", "B", "A", "B", "A", "B", "A", "B"], type=pa.string()),
+            "close": pa.array([10.0, 20.0, 14.0, 18.0, 16.0, 22.0, 20.0, 16.0], type=pa.float64()),
+            "high": pa.array([11.0, 21.5, 15.0, 19.0, 17.5, 23.0, 21.0, 17.5], type=pa.float64()),
+            "low": pa.array([9.5, 19.0, 13.0, 17.0, 15.0, 21.0, 19.0, 15.0], type=pa.float64()),
+            "unused": pa.array([0.0] * 8, type=pa.float64()),
+        },
+        schema=PANEL_SCHEMA,
+    )
+
+
+def _slice_ticks(table: pa.Table, timestamps: list[int]) -> pa.Table:
+    ts_set = set(timestamps)
+    mask = pa.array([ts in ts_set for ts in table["timestamp"].to_pylist()], type=pa.bool_())
+    return table.filter(mask)
+
+
+def test_plan_metadata_opt_limits_and_no_explain() -> None:
+    plan = rs.compile(
+        ROLLING_AND_CS_SCRIPT,
+        opt_iter_limit=8,
+        opt_node_limit=10_000,
+    )
+    assert isinstance(plan, rs.Plan)
+    assert plan.entity_col == "symbol"
+    assert plan.time_col == "timestamp"
+    assert plan.is_streaming is True
+    assert not hasattr(plan, "explain")
+
+    assert set(plan.input_schema.names) == {"timestamp", "symbol", "close"}
+    assert "unused" not in plan.input_schema.names
+    assert set(plan.output_schema.names) == {"timestamp", "symbol", "ma2", "cs_rank"}
+
+
+def test_engine_build_constructors_and_plan_reuse() -> None:
+    plan = rs.compile(ROLLING_AND_CS_SCRIPT)
+
+    b1 = rs.BatchEngine.build(plan)
+    s1 = rs.StreamEngine.build(plan)
+    l1 = rs.LiveEngine.build(plan)
+
+    b2 = rs.batch(ROLLING_AND_CS_SCRIPT)
+    s2 = rs.stream(ROLLING_AND_CS_SCRIPT)
+    l2 = rs.live(ROLLING_AND_CS_SCRIPT)
+
+    for eng in (b1, s1, l1, b2, s2, l2):
+        assert eng.entity_col == "symbol"
+        assert eng.time_col == "timestamp"
+        assert set(eng.input_schema.names) == {"timestamp", "symbol", "close"}
+        assert set(eng.output_schema.names) == {"timestamp", "symbol", "ma2", "cs_rank"}
+        assert not hasattr(eng, "explain")
+
+    # Cross-engine reuse via engine.plan()
+    p_from_b = b2.plan()
+    assert isinstance(p_from_b, rs.Plan)
+    assert p_from_b.is_streaming is True
+    s_from_b = rs.StreamEngine.build(p_from_b)
+    l_from_s = rs.LiveEngine.build(s_from_b.plan())
+    b_from_l = rs.BatchEngine.build(l_from_s.plan())
+
+    table = _sample_panel_table()
+    assert b2.eval(table).equals(b_from_l.eval(table))
+
+
+def test_domain_operators_and_three_mode_bit_exact_parity() -> None:
+    table = _sample_panel_table()
+    plan = rs.compile(DOMAIN_SCRIPT)
+    assert plan.is_streaming is True
+
+    batch_out = rs.BatchEngine.build(plan).eval(table)
+
+    stream_eng = rs.StreamEngine.build(plan)
+    stream_parts = [stream_eng.step(_slice_ticks(table, [t])) for t in (1, 2, 3, 4)]
+    stream_out = pa.concat_tables(stream_parts)
+    assert batch_out.equals(stream_out)
+
+    # Multi-tick step matches single-tick step
+    stream_multi = rs.StreamEngine.build(plan)
+    out_1 = stream_multi.step(_slice_ticks(table, [1]))
+    out_234 = stream_multi.step(_slice_ticks(table, [2, 3, 4]))
+    assert batch_out.equals(pa.concat_tables([out_1, out_234]))
+
+    # LiveEngine full-tick step matches BatchEngine
+    live_eng = rs.LiveEngine.build(plan)
+    live_out = live_eng.step(table)
+    assert batch_out.equals(live_out)
+
+
+def test_option_pricing_bsm() -> None:
+    opt_schema = pa.schema(
+        [
+            pa.field("timestamp", pa.int64()),
+            pa.field("symbol", pa.string()),
+            pa.field("spot", pa.float64()),
+            pa.field("strike", pa.float64()),
+            pa.field("tau", pa.float64()),
+            pa.field("rate", pa.float64()),
+            pa.field("div_yield", pa.float64()),
+            pa.field("vol", pa.float64()),
+            pa.field("is_call", pa.bool_()),
+        ]
+    )
+    tick = pa.table(
+        {
+            "timestamp": [1, 1],
+            "symbol": ["CALL_ATM", "PUT_ATM"],
+            "spot": [100.0, 100.0],
+            "strike": [100.0, 100.0],
+            "tau": [0.5, 0.5],
+            "rate": [0.05, 0.05],
+            "div_yield": [0.0, 0.0],
+            "vol": [0.20, 0.20],
+            "is_call": [True, False],
+        },
+        schema=opt_schema,
+    )
+    plan = rs.compile(OPTION_SCRIPT)
+    b_out = rs.BatchEngine.build(plan).eval(tick)
+    s_out = rs.StreamEngine.build(plan).step(tick)
+    assert b_out.equals(s_out)
+
+    prices = s_out["price"].to_pylist()
+    deltas = s_out["delta"].to_pylist()
+    gammas = s_out["gamma"].to_pylist()
+    assert prices[0] > 0.0 and prices[1] > 0.0
+    # Put-call parity: C - P = S - K * exp(-r * tau)
+    assert math.isclose(prices[0] - prices[1], 100.0 - 100.0 * math.exp(-0.05 * 0.5), abs_tol=1e-10)
+    assert math.isclose(deltas[0] - deltas[1], 1.0, abs_tol=1e-10)
+    assert math.isclose(gammas[0], gammas[1], abs_tol=1e-10)
+
+
+def test_live_put_revision_commit_null_padding_and_guards() -> None:
+    live_schema = pa.schema(
+        [
+            pa.field("timestamp", pa.int64()),
+            pa.field("symbol", pa.string()),
+            pa.field("close", pa.float64()),
+        ]
+    )
+    plan = rs.compile(ROLLING_AND_CS_SCRIPT)
+    live_eng = rs.LiveEngine.build(plan)
+
+    # Tick 1: A=10, B=20
+    p1_a = live_eng.put({"timestamp": 1, "symbol": "A", "close": 10.0})
+    assert p1_a["ma2"].to_pylist() == [10.0]
+    assert p1_a["cs_rank"].to_pylist() == [None]
+
+    # Guard: step() must fail without mutating state while uncommitted put() exists
+    with pytest.raises(rs.RingStateError, match="uncommitted put"):
+        live_eng.step(
+            pa.table({"timestamp": [2, 2], "symbol": ["A", "B"], "close": [14.0, 18.0]}, schema=live_schema)
+        )
+
+    live_eng.put({"timestamp": 1, "symbol": "B", "close": 20.0})
+    assert live_eng.num_entities == 2
+    c1 = live_eng.commit()
+    assert c1["ma2"].to_pylist() == [10.0, 20.0]
+    assert c1["cs_rank"].to_pylist() == [1.0, 2.0]
+
+    # Guard: empty commit() without pending data fails
+    with pytest.raises(rs.RingStateError):
+        live_eng.commit()
+
+    # Tick 2: A revised 12.0 -> 14.0 (no double-counting); B missing -> null-padded on commit
+    live_eng.put({"timestamp": 2, "symbol": "A", "close": 12.0})
+    p2_rev = live_eng.put({"timestamp": 2, "symbol": "A", "close": 14.0})
+    assert p2_rev["ma2"].to_pylist() == [12.0]
+    assert p2_rev["cs_rank"].to_pylist() == [None]
+    c2 = live_eng.commit()
+
+    # Tick 3: empty tick advanced via commit_at(3)
+    c3 = live_eng.commit_at(3)
+
+    # Verify sparse panel parity against BatchEngine and StreamEngine
+    sparse = pa.table(
+        {
+            "timestamp": [1, 1, 2, 2, 3, 3],
+            "symbol": ["A", "B", "A", "B", "A", "B"],
+            "close": [10.0, 20.0, 14.0, None, None, None],
+        },
+        schema=live_schema,
+    )
+    batch_sparse = rs.BatchEngine.build(plan).eval(sparse)
+    stream_sparse = rs.StreamEngine.build(plan).step(sparse)
+    live_sparse = pa.concat_tables([c1, c2, c3])
+    assert batch_sparse.equals(stream_sparse)
+    assert batch_sparse.equals(live_sparse)
+
+
+def test_diagnostics_and_offline_guard() -> None:
+    base_schema = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+"""
+    # E202: missing explicit .over(...)
+    with pytest.raises(rs.RingStateError, match="E202"):
+        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nx = MEAN($close, 3)')
+
+    # E204: unsupported List type in schema block
+    bad_schema_script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    items: List(Float64)
+}
+key entity = "symbol"
+key time = "timestamp"
+x = $items
+"""
+    with pytest.raises(rs.RingStateError, match="E204"):
+        rs.compile(bad_schema_script)
+
+    # E205: missing key config
+    with pytest.raises(rs.RingStateError, match="E205"):
+        rs.compile(base_schema + 'x = MEAN($close, 2).over("symbol")')
+
+    # E301: unknown variable
+    with pytest.raises(rs.RingStateError, match="E301"):
+        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nx = unknown_var + 1.0')
+
+    # OfflineOnly plan (lead / lookahead shift) rejected by StreamEngine & LiveEngine
+    offline_plan = rs.compile(
+        base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nlead = LAG($close, -1).over("symbol")'
+    )
+    assert offline_plan.is_streaming is False
+    with pytest.raises(rs.RingStateError, match="offline"):
+        rs.StreamEngine.build(offline_plan)
+    with pytest.raises(rs.RingStateError, match="offline"):
+        rs.LiveEngine.build(offline_plan)
+
+
+def test_script_only_schema_and_missing_e205() -> None:
+    inline_script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+ma2 = MEAN($close, 2, min_samples=1).over("symbol")
+cs_rank = RANK(ma2).over("timestamp")
+"""
+    plan = rs.compile(inline_script)
+    assert plan.entity_col == "symbol"
+    assert plan.time_col == "timestamp"
+    assert plan.is_streaming is True
+    assert set(plan.input_schema.names) == {"timestamp", "symbol", "close"}
+
+    b = rs.batch(inline_script)
+    s = rs.stream(inline_script)
+    l = rs.live(inline_script)
+
+    table = pa.table(
+        {
+            "timestamp": pa.array([1, 1, 2, 2], type=pa.int64()),
+            "symbol": pa.array(["A", "B", "A", "B"], type=pa.string()),
+            "close": pa.array([10.0, 20.0, 14.0, 18.0], type=pa.float64()),
+        }
+    )
+    b_out = b.eval(table)
+    s_out = s.step(table)
+    l_out = l.step(table)
+    assert b_out.equals(s_out)
+    assert b_out.equals(l_out)
+
+    # Missing in-script schema -> E205 across all compile entrypoints
+    no_schema_script = 'key entity = "symbol"\nkey time = "timestamp"\nx = $close + 1.0'
+    for fn in (rs.compile, rs.batch, rs.stream, rs.live, rs.BatchEngine.compile, rs.StreamEngine.compile, rs.LiveEngine.compile):
+        with pytest.raises(rs.RingStateError, match="E205"):
+            fn(no_schema_script)
