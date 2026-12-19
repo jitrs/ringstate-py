@@ -105,7 +105,7 @@ def test_stdio_jsonrpc_lsp_roundtrip() -> None:
     )
 
     env = os.environ.copy()
-    pkg_root = str(Path(__file__).resolve().parents[1])
+    pkg_root = str(Path(lsp.__file__).resolve().parents[1])
     env["PYTHONPATH"] = f"{pkg_root}{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else pkg_root
 
     proc = subprocess.run(
@@ -208,7 +208,7 @@ def test_stdio_lsp_framing_recovery_and_utf8_crlf() -> None:
     )
 
     env = os.environ.copy()
-    pkg_root = str(Path(__file__).resolve().parents[1])
+    pkg_root = str(Path(lsp.__file__).resolve().parents[1])
     env["PYTHONPATH"] = f"{pkg_root}{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else pkg_root
 
     proc = subprocess.run(
