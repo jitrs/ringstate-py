@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68", "wheel>=0.43"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ringstate"
+version = "0.1.0"
+description = "Pure-Arrow Python bindings for the RingState factor computation engine"
+requires-python = ">=3.11"
+dependencies = ["pyarrow>=21.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "polars>=1.0"]

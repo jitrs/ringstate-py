@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+wheelhouse/
+*.egg-info/
+*.whl
+_ringstate_native/_native*.so
+_ringstate_native/_native*.pyd
