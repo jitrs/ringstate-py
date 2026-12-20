@@ -360,3 +360,101 @@ cs_rank = RANK(ma2).over("timestamp")
     for fn in (rs.compile, rs.batch, rs.stream, rs.live, rs.BatchEngine.compile, rs.StreamEngine.compile, rs.LiveEngine.compile):
         with pytest.raises(rs.RingStateError, match="E205"):
             fn(no_schema_script)
+
+
+def test_external_compile_consts_python() -> None:
+    from datetime import date, time
+    from decimal import Decimal
+
+    script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+    fee: Decimal(18, 6)
+    trade_date: Date
+    trade_time: Time
+    sector: String
+}
+key entity = "symbol"
+key time = "timestamp"
+
+const W: Int64
+const ALPHA: Float64
+const FEE_RATE: Decimal(18, 6)
+const CUTOFF: Date
+const OPEN_TIME: Time
+const USE_EMA: Bool
+const WINDOWS: List[Int64]
+const SECTORS: List[String]
+
+for w in WINDOWS {
+    ma_{w} = MEAN($close, w).over("symbol") * ALPHA
+}
+in_pool = IS_IN($sector, SECTORS)
+net_fee = $fee + FEE_RATE
+after_cutoff = $trade_date >= CUTOFF
+after_open = $trade_time >= OPEN_TIME
+selected = if(USE_EMA, EMA($close, W).over("symbol"), MEAN($close, W).over("symbol"))
+"""
+    consts = {
+        "W": 2,
+        "ALPHA": 1.5,
+        "FEE_RATE": Decimal("0.000250"),
+        "CUTOFF": date(2024, 1, 2),
+        "OPEN_TIME": time(9, 30, 0),
+        "USE_EMA": True,
+        "WINDOWS": [2, 3],
+        "SECTORS": ["TECH", "FIN"],
+    }
+    plan = rs.compile(script, consts=consts)
+    assert set(plan.output_schema.names) >= {"ma_2", "ma_3", "in_pool", "net_fee", "after_cutoff", "after_open", "selected"}
+
+    table = pa.table(
+        {
+            "timestamp": pa.array([1, 2], type=pa.int64()),
+            "symbol": pa.array(["AAPL", "AAPL"], type=pa.string()),
+            "close": pa.array([10.0, 14.0], type=pa.float64()),
+            "fee": pa.array([Decimal("1.000000"), Decimal("2.000000")], type=pa.decimal128(18, 6)),
+            "trade_date": pa.array([date(2024, 1, 1), date(2024, 1, 3)], type=pa.date32()),
+            "trade_time": pa.array([time(9, 29, 0), time(9, 31, 0)], type=pa.time64("ns")),
+            "sector": pa.array(["TECH", "ENERGY"], type=pa.string()),
+        }
+    )
+    b_out = rs.BatchEngine.build(plan).eval(table)
+    s_out = rs.StreamEngine.build(plan).step(table)
+    assert b_out.equals(s_out)
+    assert b_out["in_pool"].to_pylist() == [True, False]
+    assert b_out["after_cutoff"].to_pylist() == [False, True]
+    assert b_out["after_open"].to_pylist() == [False, True]
+    assert b_out["net_fee"].to_pylist() == [Decimal("1.000250"), Decimal("2.000250")]
+
+    # Missing required const -> E205
+    with pytest.raises(rs.RingStateError, match="E205"):
+        rs.compile(script)
+
+    # Extra undeclared const -> E301
+    with pytest.raises(rs.RingStateError, match="E301"):
+        rs.compile(script, consts={**consts, "EXTRA": 1})
+
+    # Type mismatch -> E401
+    with pytest.raises(rs.RingStateError, match="E401"):
+        rs.compile(script, consts={**consts, "W": 2.5})
+
+    # Temporal type tagging: date/time must not silently coerce to Int64 or each other
+    with pytest.raises(rs.RingStateError, match="E401"):
+        rs.compile(script, consts={**consts, "W": date(2024, 1, 2)})
+    with pytest.raises(rs.RingStateError, match="E401"):
+        rs.compile(script, consts={**consts, "CUTOFF": time(9, 30, 0)})
+
+    # Timezone-aware datetime.time -> ValueError
+    from datetime import UTC
+    with pytest.raises(ValueError, match="timezone-naive"):
+        rs.compile(script, consts={**consts, "OPEN_TIME": time(9, 30, 0, tzinfo=UTC)})
+
+    # Non-str dict key -> TypeError
+    bad_consts: object = {1: 2}
+    with pytest.raises(TypeError, match="key must be str"):
+        rs.compile(script, consts=bad_consts)  # ty: ignore[invalid-argument-type]
+
+

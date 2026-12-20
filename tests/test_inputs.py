@@ -539,3 +539,209 @@ ma2 = MEAN($close, 2).over("symbol")
     # Non-UTC timezone rejected with E204
     with pytest.raises(rs.RingStateError, match=r"E204"):
         rs.compile(utc_script.replace('"UTC"', '"Asia/Shanghai"'))
+
+
+def test_live_put_wire_parity_all_types_nan_neg_zero_and_sliced_arrow() -> None:
+    import datetime as dt
+    import math
+    import struct
+
+    all_types_script = """
+schema {
+    sym: String
+    ts: Int64
+    b: Bool
+    i8: Int8
+    i32: Int32
+    u64: UInt64
+    f32: Float32
+    f64: Float64
+    f_nan: Float64
+    f_nz: Float64
+    f_null: Float64
+    d: Date
+    t: Time
+    dt_us: Datetime(us)
+    du_ms: Duration(ms)
+    cat: Categorical
+    s: String
+}
+key entity = "sym"
+key time = "ts"
+ob = pl.col("b")
+oi8 = pl.col("i8")
+oi32 = pl.col("i32")
+ou64 = pl.col("u64")
+of32 = pl.col("f32")
+of64 = pl.col("f64")
+onan = pl.col("f_nan")
+onz = pl.col("f_nz")
+onull = pl.col("f_null")
+od = pl.col("d")
+ot = pl.col("t")
+odt = pl.col("dt_us")
+odu = pl.col("du_ms")
+ocat = pl.col("cat")
+os = pl.col("s")
+"""
+    plan = rs.compile(all_types_script)
+    row_dict = {
+        "sym": "AAPL",
+        "ts": 100,
+        "b": True,
+        "i8": -7,
+        "i32": -70_000,
+        "u64": 12_000_000_000,
+        "f32": 3.25,
+        "f64": -12.5,
+        "f_nan": float("nan"),
+        "f_nz": -0.0,
+        "f_null": None,
+        "d": dt.date(2024, 1, 2),
+        "t": dt.time(9, 30, 0),
+        "dt_us": dt.datetime(2024, 1, 2, 9, 30, 0),
+        "du_ms": dt.timedelta(milliseconds=2500),
+        "cat": "TECH",
+        "s": "hello",
+        "extra_ignored": object(),
+    }
+
+    wire_eng = rs.LiveEngine.build(plan)
+    assert wire_eng._get_row_encoder() is not None
+    wire_out = wire_eng.put(row_dict)
+
+    # Compare against forced Arrow IPC path
+    ipc_eng = rs.LiveEngine.build(plan)
+    ipc_tbl = rs._row_to_table(row_dict, ipc_eng.input_schema)
+    ipc_out = rs._ipc_to_table(ipc_eng._inner.put(rs._table_to_ipc(ipc_tbl)))
+
+    assert wire_out.schema == ipc_out.schema
+    for col_name in wire_out.column_names:
+        w_val = wire_out[col_name][0].as_py()
+        i_val = ipc_out[col_name][0].as_py()
+        if isinstance(w_val, float) and math.isnan(w_val):
+            assert isinstance(i_val, float) and math.isnan(i_val)
+        else:
+            assert w_val == i_val, f"mismatch on {col_name}: {w_val!r} vs {i_val!r}"
+    # Verify -0.0 sign bit and null vs NaN distinction
+    assert struct.pack("<d", wire_out["onz"][0].as_py()) == struct.pack("<d", -0.0)
+    assert wire_out["onull"][0].as_py() is None
+    assert math.isnan(wire_out["onan"][0].as_py())
+
+    # Sliced 1-row Arrow Table (offset > 0) and RecordBatch must read row 1, not row 0
+    two_rows = pa.table(
+        {
+            "timestamp": pa.array([1, 2], type=pa.int64()),
+            "symbol": pa.array(["A", "B"], type=pa.string()),
+            "close": pa.array([10.0, 99.5], type=pa.float64()),
+        }
+    )
+    eng_s1 = rs.LiveEngine.compile(SCRIPT)
+    out_s1 = eng_s1.put(two_rows.slice(1, 1))
+    assert out_s1["ma2"].to_pylist() == [99.5]
+    eng_s2 = rs.LiveEngine.compile(SCRIPT)
+    out_s2 = eng_s2.put(two_rows.to_batches()[0].slice(1, 1))
+    assert out_s2["ma2"].to_pylist() == [99.5]
+
+
+def test_live_put_tightened_scalar_validation_fast_and_fallback() -> None:
+    import decimal
+
+    fast_script = """
+schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool }
+key entity = "symbol"
+key time = "timestamp"
+o = pl.col("close") + pl.col("qty").cast(pl.Float64)
+f = pl.col("flag")
+"""
+    fallback_script = """
+schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool, px: Decimal(18, 4) }
+key entity = "symbol"
+key time = "timestamp"
+o = pl.col("close") + pl.col("qty").cast(pl.Float64)
+f = pl.col("flag")
+p = pl.col("px")
+"""
+    fast_plan = rs.compile(fast_script)
+    fallback_plan = rs.compile(fallback_script)
+    assert rs.LiveEngine.build(fast_plan)._get_row_encoder() is not None
+    assert rs.LiveEngine.build(fallback_plan)._get_row_encoder() is None
+
+    base = {"symbol": "A", "timestamp": 1, "close": 10.0, "qty": 5, "flag": True, "px": decimal.Decimal("1.2500")}
+    bad_mutations = [
+        {"close": True},         # bool into Float64
+        {"qty": True},           # bool into Int32
+        {"qty": 1.5},            # float into Int32
+        {"close": "10.0"},       # str into Float64
+        {"flag": 1},             # int into Bool
+        {"symbol": 123},         # int into String
+    ]
+    for patch in bad_mutations:
+        row = {**base, **patch}
+        with pytest.raises(rs.RingStateError, match=r"dtype mismatch"):
+            rs.LiveEngine.build(fast_plan).put(row)
+        with pytest.raises(rs.RingStateError, match=r"dtype mismatch"):
+            rs.LiveEngine.build(fallback_plan).put(row)
+
+    # Regression tests: Float32 overflow -> inf, huge int -> RingStateError, str subclass,
+    # non-UTC zero-offset ZoneInfo rejected, unpaired surrogate & invalid UTF-8 -> RingStateError.
+    import datetime as dt
+    import math
+    from zoneinfo import ZoneInfo
+
+    class _SymStr(str):
+        pass
+
+    edge_script = """
+schema { sym: String, ts: Int64, f32: Float32, dt_ms: Datetime(ms), s: String, cat: Categorical }
+key entity = "sym"
+key time = "ts"
+of32 = pl.col("f32")
+odt = pl.col("dt_ms")
+os = pl.col("s")
+ocat = pl.col("cat")
+"""
+    edge_plan = rs.compile(edge_script)
+    edge_ok = {
+        "sym": _SymStr("A"),
+        "ts": 1,
+        "f32": 1e39,
+        "dt_ms": dt.datetime(2024, 1, 2, 0, 0, tzinfo=dt.UTC),
+        "s": "",
+        "cat": None,
+    }
+    edge_out = rs.LiveEngine.build(edge_plan).put(edge_ok)
+    assert math.isinf(edge_out["of32"][0].as_py()) and edge_out["of32"][0].as_py() > 0
+    assert edge_out["os"][0].as_py() == ""
+    assert edge_out["ocat"][0].as_py() is None
+
+    # IEEE-754 float32 midpoint: 3.4028235e38 rounds to finite f32::MAX (not inf)
+    f32_mid_out = rs.LiveEngine.build(edge_plan).put({**edge_ok, "f32": 3.4028235e38})
+    assert math.isfinite(f32_mid_out["of32"][0].as_py())
+
+    # Large int (> i64) into Float64 matches across fast path & Decimal IPC fallback
+    big_int_fast = rs.LiveEngine.build(fast_plan).put({**base, "close": 10**20})
+    big_int_fb = rs.LiveEngine.build(fallback_plan).put({**base, "close": 10**20})
+    assert big_int_fast["o"][0].as_py() == big_int_fb["o"][0].as_py()
+
+    # Subclass nanosecond attribute preserved on Datetime(ns)
+    class _NsDatetime(dt.datetime):
+        nanosecond = 7
+
+    ns_plan = rs.compile(
+        'schema { sym: String, ts: Int64, dt_ns: Datetime(ns) }\nkey entity = "sym"\nkey time = "ts"\no = pl.col("dt_ns")\n'
+    )
+    ns_out = rs.LiveEngine.build(ns_plan).put(
+        {"sym": "A", "ts": 1, "dt_ns": _NsDatetime(1970, 1, 1, 0, 0, 0)}
+    )
+    assert ns_out["o"].cast(pa.int64())[0].as_py() == 7
+
+    for bad_edge in [
+        {**edge_ok, "f32": 10**400},
+        {**edge_ok, "dt_ms": dt.datetime(2024, 1, 15, 12, 0, tzinfo=ZoneInfo("Europe/London"))},
+        {**edge_ok, "dt_ms": dt.datetime(2024, 1, 1, 9, 0, 0, 500)},
+        {**edge_ok, "s": "\ud800"},
+        {**edge_ok, "s": b"\xff"},
+    ]:
+        with pytest.raises(rs.RingStateError):
+            rs.LiveEngine.build(edge_plan).put(bad_edge)

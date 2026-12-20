@@ -130,6 +130,140 @@ theta = OPT_THETA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model
 rho   = OPT_RHO($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
 """,
     },
+    {
+        "name": "lob_hft",
+        "kind": "lob",
+        "entities": 64,
+        "ticks": 128,
+        "script": """
+schema {
+    symbol: String
+    timestamp: Int64
+    bid_px1: Float64
+    bid_sz1: Float64
+    bid_px2: Float64
+    bid_sz2: Float64
+    bid_px3: Float64
+    bid_sz3: Float64
+    ask_px1: Float64
+    ask_sz1: Float64
+    ask_px2: Float64
+    ask_sz2: Float64
+    ask_px3: Float64
+    ask_sz3: Float64
+    trade_px: Float64
+    trade_vol: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+let mid   = 0.5 * ($bid_px1 + $ask_px1)
+let sprd  = $ask_px1 - $bid_px1
+let l1_sz = $bid_sz1 + $ask_sz1 + 1e-12
+let b_dep = $bid_sz1 + $bid_sz2 + $bid_sz3
+let a_dep = $ask_sz1 + $ask_sz2 + $ask_sz3
+let l3_sz = b_dep + a_dep + 1e-12
+let mp    = $bid_px1 + sprd * ($bid_sz1 / l1_sz)
+let o1    = ($bid_sz1 - $ask_sz1) / l1_sz
+let o3    = (b_dep - a_dep) / l3_sz
+
+mid_price      = mid
+spread_bps     = 10000.0 * sprd / (mid + 1e-12)
+micro_price    = mp
+micro_edge_bps = 10000.0 * (mp - mid) / (mid + 1e-12)
+obi_l1         = o1
+obi_l3         = o3
+depth_ratio_l3 = b_dep / (a_dep + 1e-12)
+book_slope_bid = ($bid_sz3 - $bid_sz1) / (($bid_px1 - $bid_px3) + 1e-12)
+book_slope_ask = ($ask_sz3 - $ask_sz1) / (($ask_px3 - $ask_px1) + 1e-12)
+
+let pb1 = REF($bid_px1, 1).over("symbol")
+let sb1 = REF($bid_sz1, 1).over("symbol")
+let pa1 = REF($ask_px1, 1).over("symbol")
+let sa1 = REF($ask_sz1, 1).over("symbol")
+let eb1 = if($bid_px1 > pb1, $bid_sz1, if($bid_px1 == pb1, $bid_sz1 - sb1, -sb1))
+let ea1 = if($ask_px1 < pa1, $ask_sz1, if($ask_px1 == pa1, $ask_sz1 - sa1, -sa1))
+let ofi1 = eb1 - ea1
+
+let pb2 = REF($bid_px2, 1).over("symbol")
+let sb2 = REF($bid_sz2, 1).over("symbol")
+let pa2 = REF($ask_px2, 1).over("symbol")
+let sa2 = REF($ask_sz2, 1).over("symbol")
+let eb2 = if($bid_px2 > pb2, $bid_sz2, if($bid_px2 == pb2, $bid_sz2 - sb2, -sb2))
+let ea2 = if($ask_px2 < pa2, $ask_sz2, if($ask_px2 == pa2, $ask_sz2 - sa2, -sa2))
+let ofi2 = eb2 - ea2
+
+let pb3 = REF($bid_px3, 1).over("symbol")
+let sb3 = REF($bid_sz3, 1).over("symbol")
+let pa3 = REF($ask_px3, 1).over("symbol")
+let sa3 = REF($ask_sz3, 1).over("symbol")
+let eb3 = if($bid_px3 > pb3, $bid_sz3, if($bid_px3 == pb3, $bid_sz3 - sb3, -sb3))
+let ea3 = if($ask_px3 < pa3, $ask_sz3, if($ask_px3 == pa3, $ask_sz3 - sa3, -sa3))
+let ofi3 = eb3 - ea3
+
+let mlofi = 0.5 * ofi1 + 0.3 * ofi2 + 0.2 * ofi3
+let ofi_z = ZSCORE(mlofi, 20).over("symbol")
+
+ofi_l1         = ofi1
+ofi_l2         = ofi2
+ofi_l3         = ofi3
+mlofi_weighted = mlofi
+ofi_sum_20     = SUM(mlofi, 20).over("symbol")
+ofi_zscore_20  = ofi_z
+
+let d_trade    = DELTA($trade_px, 1).over("symbol")
+let d_mid      = DELTA(mid, 1).over("symbol")
+let mid_ret    = LOG_RETURN(mid, 1).over("symbol")
+let sigma_ewm  = EWM_STD(d_trade, span=20).over("symbol")
+let z_bvc      = d_trade / (sigma_ewm * 1.4142135623730951 + 1e-12)
+let buy_prob   = 0.5 * (1.0 + ERF(z_bvc))
+let buy_vol    = $trade_vol * buy_prob
+let sell_vol   = $trade_vol * (1.0 - buy_prob)
+let signed_vol = buy_vol - sell_vol
+let vpin       = SUM(ABS(buy_vol - sell_vol), 20).over("symbol") / (SUM($trade_vol, 20).over("symbol") + 1e-12)
+let roll_cov   = COV(d_mid, REF(d_mid, 1).over("symbol"), 20).over("symbol")
+let rvol       = STD(mid_ret, 20).over("symbol")
+
+bvc_buy_prob    = buy_prob
+vpin_20         = vpin
+kyle_lambda_20  = BETA(d_mid, signed_vol, 20).over("symbol")
+roll_spread_20  = 2.0 * SQRT(GREATER(0.0, -roll_cov))
+realized_vol_20 = rvol
+
+let alpha_sig = 0.5 * o1 + 0.3 * o3 + 0.2 * CLIP(FILL_NULL(ofi_z, 0.0), -3.0, 3.0) / 3.0
+let res_px    = mid + 0.5 * sprd * alpha_sig
+
+alpha_forecast    = alpha_sig
+reservation_price = res_px
+quote_skew_bps    = 10000.0 * (res_px - mid) / (mid + 1e-12)
+toxicity_rank     = RANK(vpin).over("timestamp")
+""",
+    },
+    {
+        "name": "mixed_dtypes",
+        "kind": "mixed",
+        "entities": 64,
+        "ticks": 128,
+        "script": """
+schema {
+    timestamp: Int64
+    symbol: String
+    sector: String
+    qty: Int64
+    active: Bool
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+let notional = $close * $qty
+let ma10 = MEAN(notional, 10, min_samples=1).over("symbol")
+let sec_mean = MEAN(notional).over(["timestamp", "sector"])
+gated_notional = if($active & ($close > 0.0), notional - ma10, 0.0)
+sector_rel = notional - sec_mean
+sector_rank = RANK(notional).over(["timestamp", "sector"])
+""",
+    },
 ]
 
 
@@ -298,12 +432,139 @@ def _hash_tables(tables: list[pa.Table], dump_path: Path | None = None) -> str:
     return h.hexdigest()
 
 
+def _build_lob_data(entities: int, ticks: int) -> tuple[pa.Schema, pa.Table, list[pa.Table], list[list[pa.Table]]]:
+    schema = pa.schema(
+        [
+            pa.field("timestamp", pa.int64()),
+            pa.field("symbol", pa.string()),
+            pa.field("bid_px1", pa.float64()),
+            pa.field("bid_sz1", pa.float64()),
+            pa.field("bid_px2", pa.float64()),
+            pa.field("bid_sz2", pa.float64()),
+            pa.field("bid_px3", pa.float64()),
+            pa.field("bid_sz3", pa.float64()),
+            pa.field("ask_px1", pa.float64()),
+            pa.field("ask_sz1", pa.float64()),
+            pa.field("ask_px2", pa.float64()),
+            pa.field("ask_sz2", pa.float64()),
+            pa.field("ask_px3", pa.float64()),
+            pa.field("ask_sz3", pa.float64()),
+            pa.field("trade_px", pa.float64()),
+            pa.field("trade_vol", pa.float64()),
+        ]
+    )
+    rng = _Lcg(20261221)
+    symbols = [f"LOB{i:03d}" for i in range(entities)]
+    mids = [100.0 + i * 0.25 for i in range(entities)]
+    all_cols: dict[str, list[Any]] = {f.name: [] for f in schema}
+    tick_tables: list[pa.Table] = []
+    live_rows: list[list[pa.Table]] = []
+
+    for t in range(1, ticks + 1):
+        t_cols: dict[str, list[Any]] = {f.name: [] for f in schema}
+        t_rows: list[pa.Table] = []
+        for i in range(entities):
+            mids[i] = max(1.0, mids[i] * (1.0 + (rng.next_f64() - 0.5) * 0.004))
+            m = mids[i]
+            half_sprd = 0.01 + rng.next_f64() * 0.03
+            bp1 = m - half_sprd
+            ap1 = m + half_sprd
+            row_vals = {
+                "timestamp": [t],
+                "symbol": [symbols[i]],
+                "bid_px1": [bp1],
+                "bid_sz1": [10.0 + rng.next_f64() * 90.0],
+                "bid_px2": [bp1 - 0.02],
+                "bid_sz2": [20.0 + rng.next_f64() * 120.0],
+                "bid_px3": [bp1 - 0.05],
+                "bid_sz3": [30.0 + rng.next_f64() * 150.0],
+                "ask_px1": [ap1],
+                "ask_sz1": [10.0 + rng.next_f64() * 90.0],
+                "ask_px2": [ap1 + 0.02],
+                "ask_sz2": [20.0 + rng.next_f64() * 120.0],
+                "ask_px3": [ap1 + 0.05],
+                "ask_sz3": [30.0 + rng.next_f64() * 150.0],
+                "trade_px": [m + (rng.next_f64() - 0.5) * 2.0 * half_sprd],
+                "trade_vol": [1.0 + rng.next_f64() * 50.0],
+            }
+            for k, v in row_vals.items():
+                t_cols[k].append(v[0])
+                all_cols[k].append(v[0])
+            t_rows.append(pa.table(row_vals, schema=schema))
+        tick_tables.append(pa.table(t_cols, schema=schema))
+        live_rows.append(t_rows)
+
+    return schema, pa.table(all_cols, schema=schema), tick_tables, live_rows
+
+
+def _build_mixed_data(
+    entities: int, ticks: int
+) -> tuple[pa.Schema, pa.Table, list[pa.Table], list[list[pa.Table]]]:
+    schema = pa.schema(
+        [
+            pa.field("timestamp", pa.int64()),
+            pa.field("symbol", pa.string()),
+            pa.field("sector", pa.string()),
+            pa.field("qty", pa.int64()),
+            pa.field("active", pa.bool_()),
+            pa.field("close", pa.float64()),
+        ]
+    )
+    rng = _Lcg(20261222)
+    symbols = [f"MIX{i:03d}" for i in range(entities)]
+    sectors = [f"SEC{i % 4}" for i in range(entities)]
+    prices = [50.0 + i * 0.75 for i in range(entities)]
+    all_cols: dict[str, list[Any]] = {f.name: [] for f in schema}
+    tick_tables: list[pa.Table] = []
+    live_rows: list[list[pa.Table]] = []
+
+    for t in range(1, ticks + 1):
+        t_cols: dict[str, list[Any]] = {f.name: [] for f in schema}
+        t_rows: list[pa.Table] = []
+        for i in range(entities):
+            prices[i] = max(1.0, prices[i] * (1.0 + (rng.next_f64() - 0.5) * 0.03))
+            qty = 10 + int(rng.next_f64() * 500.0)
+            active = ((i + t) % 5) != 0
+            row_vals = {
+                "timestamp": [t],
+                "symbol": [symbols[i]],
+                "sector": [sectors[i]],
+                "qty": [qty],
+                "active": [active],
+                "close": [prices[i]],
+            }
+            for k, v in row_vals.items():
+                t_cols[k].append(v[0])
+                all_cols[k].append(v[0])
+            t_rows.append(pa.table(row_vals, schema=schema))
+        tick_tables.append(pa.table(t_cols, schema=schema))
+        live_rows.append(t_rows)
+
+    return schema, pa.table(all_cols, schema=schema), tick_tables, live_rows
+
+
+def _table_to_row_dict(row_tbl: pa.Table) -> dict[str, Any]:
+    return {name: row_tbl.column(name)[0].as_py() for name in row_tbl.column_names}
+
+
+def _percentile(samples: list[float], q: float) -> float:
+    if not samples:
+        return 0.0
+    s = sorted(samples)
+    idx = min(max(math.ceil(len(s) * q) - 1, 0), len(s) - 1)
+    return s[idx]
+
+
 def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list[dict[str, Any]]:
     entities = w["entities"]
     ticks = w["ticks"]
     rows = entities * ticks
     if w["kind"] == "panel":
         _schema, full_table, tick_tables, live_rows = _build_panel_data(entities, ticks)
+    elif w["kind"] == "lob":
+        _schema, full_table, tick_tables, live_rows = _build_lob_data(entities, ticks)
+    elif w["kind"] == "mixed":
+        _schema, full_table, tick_tables, live_rows = _build_mixed_data(entities, ticks)
     else:
         _schema, full_table, tick_tables, live_rows = _build_option_data(entities, ticks)
 
@@ -338,16 +599,16 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
         }
     )
 
-    # 2. StreamEngine.step (tick-by-tick)
-    def run_stream() -> list[pa.Table]:
-        eng = rs.StreamEngine.build(plan)
-        return [eng.step(t) for t in tick_tables]
-
-    stream_outs = run_stream()  # warmup
+    # 2. StreamEngine.step (tick-by-tick; build excluded from timing to match LiveEngine)
+    commit_ticks = min(32, max(1, ticks // 2))
+    stream_outs = [rs.StreamEngine.build(plan).step(t) for t in tick_tables[:1]]
+    warm_s = rs.StreamEngine.build(plan)
+    stream_outs = [warm_s.step(t) for t in tick_tables]
     stream_times: list[float] = []
     for _ in range(runs):
+        eng = rs.StreamEngine.build(plan)
         t0 = time.perf_counter()
-        stream_outs = run_stream()
+        stream_outs = [eng.step(t) for t in tick_tables]
         stream_times.append((time.perf_counter() - t0) * 1000.0)
     s_med = statistics.median(stream_times)
     results.append(
@@ -362,20 +623,19 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             "rows_per_sec": round(rows / (s_med / 1000.0)),
             "us_per_op": round((s_med * 1000.0) / ticks, 2),
             "sha256": _hash_tables(stream_outs, dump_file("stream_step")),
+            "tail_sha256": _hash_tables(stream_outs[-commit_ticks:], None),
         }
     )
 
-    # 3. LiveEngine.put (single-entity preview after warmup)
-    # Warm up first (ticks - 1) ticks via step(), then measure single-entity put() on final tick
+    # 3. LiveEngine.put (pre-built 1-row Arrow Table after full warmup)
     warmup_table = pa.concat_tables(tick_tables[:-1])
     final_rows = live_rows[-1]
+    final_dicts = [_table_to_row_dict(r) for r in final_rows]
 
-    def run_live_put() -> list[pa.Table]:
-        eng = rs.LiveEngine.build(plan)
-        eng.step(warmup_table)
-        return [eng.put(r) for r in final_rows]
+    warm_l = rs.LiveEngine.build(plan)
+    warm_l.step(warmup_table)
+    put_outs = [warm_l.put(r) for r in final_rows]
 
-    put_outs = run_live_put()  # warmup
     put_times: list[float] = []
     for _ in range(runs):
         eng = rs.LiveEngine.build(plan)
@@ -384,6 +644,16 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
         put_outs = [eng.put(r) for r in final_rows]
         put_times.append((time.perf_counter() - t0) * 1000.0)
     p_med = statistics.median(put_times)
+
+    # Aggregate per-call latencies across `runs` (>= 192 samples)
+    put_call_us: list[float] = []
+    for _ in range(runs):
+        lat_eng = rs.LiveEngine.build(plan)
+        lat_eng.step(warmup_table)
+        for r in final_rows:
+            t_c = time.perf_counter()
+            lat_eng.put(r)
+            put_call_us.append((time.perf_counter() - t_c) * 1_000_000.0)
     results.append(
         {
             "workload": w["name"],
@@ -395,29 +665,65 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             "median_ms": round(p_med, 3),
             "rows_per_sec": round(entities / (p_med / 1000.0)),
             "us_per_op": round((p_med * 1000.0) / entities, 2),
+            "p50_us": round(_percentile(put_call_us, 0.50), 1),
+            "p99_us": round(_percentile(put_call_us, 0.99), 1),
             "sha256": _hash_tables(put_outs, dump_file("live_put")),
         }
     )
 
-    # 4. LiveEngine.commit (put all entities + commit across last 8 ticks after warmup)
-    commit_ticks = min(8, ticks)
+    # 3b. LiveEngine.put_obj (Python dict input -> includes dict->Arrow conversion + IPC)
+    warm_lo = rs.LiveEngine.build(plan)
+    warm_lo.step(warmup_table)
+    put_obj_outs = [warm_lo.put(d) for d in final_dicts]
+
+    put_obj_times: list[float] = []
+    for _ in range(runs):
+        eng = rs.LiveEngine.build(plan)
+        eng.step(warmup_table)
+        t0 = time.perf_counter()
+        put_obj_outs = [eng.put(d) for d in final_dicts]
+        put_obj_times.append((time.perf_counter() - t0) * 1000.0)
+    po_med = statistics.median(put_obj_times)
+    put_obj_call_us: list[float] = []
+    for _ in range(runs):
+        lat_eng = rs.LiveEngine.build(plan)
+        lat_eng.step(warmup_table)
+        for d in final_dicts:
+            t_c = time.perf_counter()
+            lat_eng.put(d)
+            put_obj_call_us.append((time.perf_counter() - t_c) * 1_000_000.0)
+    results.append(
+        {
+            "workload": w["name"],
+            "mode": "live_put_obj",
+            "entities": entities,
+            "ticks": 1,
+            "rows": entities,
+            "outputs": outputs,
+            "median_ms": round(po_med, 3),
+            "rows_per_sec": round(entities / (po_med / 1000.0)),
+            "us_per_op": round((po_med * 1000.0) / entities, 2),
+            "p50_us": round(_percentile(put_obj_call_us, 0.50), 1),
+            "p99_us": round(_percentile(put_obj_call_us, 0.99), 1),
+            "sha256": _hash_tables(put_obj_outs, dump_file("live_put_obj")),
+        }
+    )
+
+    # 4. LiveEngine cycle (N puts + commit) and isolated commit_only latency
     prefix_tables = tick_tables[:-commit_ticks]
     suffix_rows = live_rows[-commit_ticks:]
     prefix_table = pa.concat_tables(prefix_tables) if prefix_tables else None
 
-    def run_live_commit() -> list[pa.Table]:
-        eng = rs.LiveEngine.build(plan)
-        if prefix_table is not None:
-            eng.step(prefix_table)
-        outs: list[pa.Table] = []
-        for t_rows in suffix_rows:
-            for r in t_rows:
-                eng.put(r)
-            outs.append(eng.commit())
-        return outs
+    warm_c = rs.LiveEngine.build(plan)
+    if prefix_table is not None:
+        warm_c.step(prefix_table)
+    commit_outs = []
+    for t_rows in suffix_rows:
+        for r in t_rows:
+            warm_c.put(r)
+        commit_outs.append(warm_c.commit())
 
-    commit_outs = run_live_commit()  # warmup
-    commit_times: list[float] = []
+    cycle_times: list[float] = []
     for _ in range(runs):
         eng = rs.LiveEngine.build(plan)
         if prefix_table is not None:
@@ -428,13 +734,14 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             for r in t_rows:
                 eng.put(r)
             commit_outs.append(eng.commit())
-        commit_times.append((time.perf_counter() - t0) * 1000.0)
-    c_med = statistics.median(commit_times)
+        cycle_times.append((time.perf_counter() - t0) * 1000.0)
+    c_med = statistics.median(cycle_times)
     c_rows = entities * commit_ticks
+    cycle_sha = _hash_tables(commit_outs, dump_file("live_cycle"))
     results.append(
         {
             "workload": w["name"],
-            "mode": "live_commit",
+            "mode": "live_cycle",
             "entities": entities,
             "ticks": commit_ticks,
             "rows": c_rows,
@@ -442,7 +749,42 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             "median_ms": round(c_med, 3),
             "rows_per_sec": round(c_rows / (c_med / 1000.0)),
             "us_per_op": round((c_med * 1000.0) / commit_ticks, 2),
-            "sha256": _hash_tables(commit_outs, dump_file("live_commit")),
+            "sha256": cycle_sha,
+        }
+    )
+
+    # Isolated commit() latency aggregated across `runs` x `commit_ticks`
+    commit_call_us: list[float] = []
+    commit_only_totals_ms: list[float] = []
+    for _ in range(runs):
+        clat_eng = rs.LiveEngine.build(plan)
+        if prefix_table is not None:
+            clat_eng.step(prefix_table)
+        run_commit_us = 0.0
+        for t_rows in suffix_rows:
+            for r in t_rows:
+                clat_eng.put(r)
+            t_c = time.perf_counter()
+            clat_eng.commit()
+            dt_us = (time.perf_counter() - t_c) * 1_000_000.0
+            commit_call_us.append(dt_us)
+            run_commit_us += dt_us
+        commit_only_totals_ms.append(run_commit_us / 1000.0)
+    co_med = statistics.median(commit_only_totals_ms)
+    results.append(
+        {
+            "workload": w["name"],
+            "mode": "commit_only",
+            "entities": entities,
+            "ticks": commit_ticks,
+            "rows": c_rows,
+            "outputs": outputs,
+            "median_ms": round(co_med, 3),
+            "rows_per_sec": round(c_rows / (co_med / 1000.0)),
+            "us_per_op": round((co_med * 1000.0) / commit_ticks, 2),
+            "p50_us": round(_percentile(commit_call_us, 0.50), 1),
+            "p99_us": round(_percentile(commit_call_us, 0.99), 1),
+            "sha256": cycle_sha,
         }
     )
 
@@ -455,6 +797,8 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=3, help="Number of timed runs per benchmark")
     parser.add_argument("--dump-dir", type=Path, default=None, help="Optional dir to dump raw outputs")
     args = parser.parse_args()
+    if args.runs <= 0:
+        parser.error("--runs must be a positive integer")
 
     if args.dump_dir is not None:
         args.dump_dir.mkdir(parents=True, exist_ok=True)

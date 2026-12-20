@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import datetime as _dt
+import decimal as _decimal
 import io
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -11,7 +13,10 @@ from typing import Any
 import _ringstate_native as _ffi
 import pyarrow as pa
 
+from ._row_wire import PyRowEncoder, validate_python_scalar_for_arrow
+
 RingStateError = _ffi.FfiErrorException
+_UNSET = object()
 
 __all__ = [
     "BatchEngine",
@@ -26,16 +31,77 @@ __all__ = [
 ]
 
 
+_I64_MIN = -(1 << 63)
+_I64_MAX = (1 << 63) - 1
+_U64_MAX = (1 << 64) - 1
+_EPOCH_DATE = _dt.date(1970, 1, 1)
+
+
+def _convert_const_value(name: str, value: Any) -> _ffi.FfiConstValue:
+    if isinstance(value, bool):
+        return _ffi.FfiConstValueBool(value)
+    if isinstance(value, int):
+        if _I64_MIN <= value <= _I64_MAX:
+            return _ffi.FfiConstValueInt(value)
+        if 0 <= value <= _U64_MAX:
+            return _ffi.FfiConstValueUInt(value)
+        raise ValueError(f"External const {name!r} integer {value} overflows Int64/UInt64")
+    if isinstance(value, float):
+        return _ffi.FfiConstValueFloat(value)
+    if isinstance(value, _decimal.Decimal):
+        if not value.is_finite():
+            raise ValueError(f"External const {name!r} Decimal must be finite, got {value!r}")
+        return _ffi.FfiConstValueDecimal(format(value, "f"))
+    if isinstance(value, _dt.date) and not isinstance(value, _dt.datetime):
+        return _ffi.FfiConstValueDate((value - _EPOCH_DATE).days)
+    if isinstance(value, _dt.time):
+        if value.tzinfo is not None:
+            raise ValueError(
+                f"External const {name!r} time must be timezone-naive, got tzinfo={value.tzinfo!r}"
+            )
+        ns = ((value.hour * 3600 + value.minute * 60 + value.second) * 1_000_000 + value.microsecond) * 1_000
+        return _ffi.FfiConstValueTime(ns)
+    if isinstance(value, str):
+        return _ffi.FfiConstValueString(value)
+    if isinstance(value, (list, tuple)):
+        if len(value) == 0:
+            return _ffi.FfiConstValueIntList([])
+        if all(isinstance(x, str) for x in value):
+            return _ffi.FfiConstValueStringList(list(value))
+        if all(isinstance(x, int) and not isinstance(x, bool) for x in value):
+            ints = list(value)
+            for x in ints:
+                if not (_I64_MIN <= x <= _I64_MAX):
+                    raise ValueError(f"External const {name!r} list element {x} overflows Int64")
+            return _ffi.FfiConstValueIntList(ints)
+        if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in value):
+            return _ffi.FfiConstValueFloatList([float(x) for x in value])
+        raise TypeError(
+            f"External const {name!r} list must be homogeneous int, float, or str values"
+        )
+    raise TypeError(
+        f"Unsupported external const type for {name!r}: {type(value).__name__}"
+    )
+
+
 def _make_options(
     *,
     fast_math: bool = False,
     opt_iter_limit: int | None = None,
     opt_node_limit: int | None = None,
+    consts: Mapping[str, Any] | None = None,
 ) -> _ffi.CompileOptions:
+    entries: list[_ffi.FfiConstEntry] = []
+    if consts:
+        for k, v in consts.items():
+            if not isinstance(k, str):
+                raise TypeError(f"External const key must be str, got {type(k).__name__}")
+            entries.append(_ffi.FfiConstEntry(name=k, value=_convert_const_value(k, v)))
     return _ffi.CompileOptions(
         fast_math=fast_math,
         opt_iter_limit=opt_iter_limit,
         opt_node_limit=opt_node_limit,
+        consts=entries,
     )
 
 
@@ -302,6 +368,9 @@ def _row_to_table(row: Any, input_schema: pa.Schema) -> pa.Table:
                 item_fn = getattr(val, "item", None)
                 if callable(item_fn):
                     val = item_fn()
+            validate_python_scalar_for_arrow(field.name, val, field.type)
+            if isinstance(val, int) and not isinstance(val, bool) and pa.types.is_floating(field.type):
+                val = float(val)
             if isinstance(val, (bytes, bytearray)) and _is_string_arrow_type(field.type):
                 val = val.decode("utf-8")
             arrays.append(pa.array([val], type=field.type))
@@ -356,12 +425,14 @@ def compile(
     fast_math: bool = False,
     opt_iter_limit: int | None = None,
     opt_node_limit: int | None = None,
+    consts: Mapping[str, Any] | None = None,
 ) -> Plan:
     """Compile a RingState script declaring schema { ... }, key entity, and key time."""
     opts = _make_options(
         fast_math=fast_math,
         opt_iter_limit=opt_iter_limit,
         opt_node_limit=opt_node_limit,
+        consts=consts,
     )
     return Plan(_ffi.compile(script, opts))
 
@@ -387,11 +458,13 @@ class BatchEngine(_EngineMixin):
         fast_math: bool = False,
         opt_iter_limit: int | None = None,
         opt_node_limit: int | None = None,
+        consts: Mapping[str, Any] | None = None,
     ) -> BatchEngine:
         opts = _make_options(
             fast_math=fast_math,
             opt_iter_limit=opt_iter_limit,
             opt_node_limit=opt_node_limit,
+            consts=consts,
         )
         return cls(_ffi.BatchEngine.compile(script, opts))
 
@@ -424,11 +497,13 @@ class StreamEngine(_EngineMixin):
         fast_math: bool = False,
         opt_iter_limit: int | None = None,
         opt_node_limit: int | None = None,
+        consts: Mapping[str, Any] | None = None,
     ) -> StreamEngine:
         opts = _make_options(
             fast_math=fast_math,
             opt_iter_limit=opt_iter_limit,
             opt_node_limit=opt_node_limit,
+            consts=consts,
         )
         return cls(_ffi.StreamEngine.compile(script, opts))
 
@@ -443,11 +518,18 @@ class StreamEngine(_EngineMixin):
 class LiveEngine(_EngineMixin):
     """Stateful live engine with single-entity put previews, cross-section commit, and full-tick step."""
 
-    __slots__ = ("_cached_input_schema", "_inner")
+    __slots__ = ("_cached_input_schema", "_inner", "_row_encoder")
 
     def __init__(self, inner: _ffi.LiveEngine) -> None:
         self._inner = inner
         self._cached_input_schema: pa.Schema | None = None
+        self._row_encoder: Any = _UNSET
+
+    def _get_row_encoder(self) -> PyRowEncoder | None:
+        if self._row_encoder is _UNSET:
+            layout = self._inner.row_layout()
+            self._row_encoder = PyRowEncoder(layout) if layout is not None else None
+        return self._row_encoder
 
     @classmethod
     def build(cls, plan: Plan) -> LiveEngine:
@@ -461,11 +543,13 @@ class LiveEngine(_EngineMixin):
         fast_math: bool = False,
         opt_iter_limit: int | None = None,
         opt_node_limit: int | None = None,
+        consts: Mapping[str, Any] | None = None,
     ) -> LiveEngine:
         opts = _make_options(
             fast_math=fast_math,
             opt_iter_limit=opt_iter_limit,
             opt_node_limit=opt_node_limit,
+            consts=consts,
         )
         return cls(_ffi.LiveEngine.compile(script, opts))
 
@@ -478,6 +562,11 @@ class LiveEngine(_EngineMixin):
 
     def put(self, row: Any) -> pa.Table:
         """Insert or revise a single entity row (1-row table or Python row object)."""
+        encoder = self._get_row_encoder()
+        if encoder is not None:
+            wire = encoder.try_encode_row(row)
+            if wire is not None:
+                return _ipc_to_table(self._inner.put_row_wire(wire, True))
         table = row if _is_arrow_or_polars_table(row) else _row_to_table(row, self._get_input_schema())
         return _ipc_to_table(self._inner.put(_table_to_ipc(table)))
 
@@ -502,6 +591,7 @@ def batch(
     fast_math: bool = False,
     opt_iter_limit: int | None = None,
     opt_node_limit: int | None = None,
+    consts: Mapping[str, Any] | None = None,
 ) -> BatchEngine:
     """Compile a RingState script directly into a BatchEngine."""
     return BatchEngine.compile(
@@ -509,6 +599,7 @@ def batch(
         fast_math=fast_math,
         opt_iter_limit=opt_iter_limit,
         opt_node_limit=opt_node_limit,
+        consts=consts,
     )
 
 
@@ -518,6 +609,7 @@ def stream(
     fast_math: bool = False,
     opt_iter_limit: int | None = None,
     opt_node_limit: int | None = None,
+    consts: Mapping[str, Any] | None = None,
 ) -> StreamEngine:
     """Compile a RingState script directly into a StreamEngine."""
     return StreamEngine.compile(
@@ -525,6 +617,7 @@ def stream(
         fast_math=fast_math,
         opt_iter_limit=opt_iter_limit,
         opt_node_limit=opt_node_limit,
+        consts=consts,
     )
 
 
@@ -534,6 +627,7 @@ def live(
     fast_math: bool = False,
     opt_iter_limit: int | None = None,
     opt_node_limit: int | None = None,
+    consts: Mapping[str, Any] | None = None,
 ) -> LiveEngine:
     """Compile a RingState script directly into a LiveEngine."""
     return LiveEngine.compile(
@@ -541,4 +635,5 @@ def live(
         fast_math=fast_math,
         opt_iter_limit=opt_iter_limit,
         opt_node_limit=opt_node_limit,
+        consts=consts,
     )

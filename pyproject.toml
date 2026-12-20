@@ -9,6 +9,23 @@ description = "Unified batch, streaming, and live time-series and cross-sectiona
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+keywords = [
+    "anomaly-detection",
+    "batch-processing",
+    "dag",
+    "data-engineering",
+    "dataframe",
+    "dsl",
+    "feature-engineering",
+    "option-pricing",
+    "quantitative-finance",
+    "query-optimization",
+    "real-time",
+    "simd",
+    "stream-processing",
+    "streaming",
+    "time-series",
+]
 requires-python = ">=3.11"
 dependencies = ["pyarrow>=21.0"]
 
