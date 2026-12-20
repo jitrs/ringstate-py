@@ -9,7 +9,7 @@ Usage (CLI):
 
 Usage (Programmatic):
     from ringstate import lsp
-    diags = lsp.analyze('x = MAEN($close, 5).over("symbol")')
+    diags = lsp.analyze('export x = MAEN($close, 5).over("symbol")')
 """
 
 from __future__ import annotations

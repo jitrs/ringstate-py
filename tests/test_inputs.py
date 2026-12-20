@@ -26,8 +26,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-ma2 = MEAN($close, 2).over("symbol")
-cs_rank = RANK(ma2).over("timestamp")
+export ma2 = MEAN($close, 2).over("symbol")
+export cs_rank = RANK(ma2).over("timestamp")
 """
 
 SCHEMA = pa.schema(
@@ -473,7 +473,7 @@ schema {
 }
 key entity = "symbol"
 key time = "ts"
-ma2 = MEAN($close, 2).over("symbol")
+export ma2 = MEAN($close, 2).over("symbol")
 """
     ts_plan = rs.compile(ts_script)
     ts_eng = rs.LiveEngine.build(ts_plan)
@@ -515,7 +515,7 @@ schema {
 }
 key entity = "symbol"
 key time = "ts"
-ma2 = MEAN($close, 2).over("symbol")
+export ma2 = MEAN($close, 2).over("symbol")
 """
     utc_table = pa.table(
         {
@@ -569,21 +569,21 @@ schema {
 }
 key entity = "sym"
 key time = "ts"
-ob = pl.col("b")
-oi8 = pl.col("i8")
-oi32 = pl.col("i32")
-ou64 = pl.col("u64")
-of32 = pl.col("f32")
-of64 = pl.col("f64")
-onan = pl.col("f_nan")
-onz = pl.col("f_nz")
-onull = pl.col("f_null")
-od = pl.col("d")
-ot = pl.col("t")
-odt = pl.col("dt_us")
-odu = pl.col("du_ms")
-ocat = pl.col("cat")
-os = pl.col("s")
+export ob = pl.col("b")
+export oi8 = pl.col("i8")
+export oi32 = pl.col("i32")
+export ou64 = pl.col("u64")
+export of32 = pl.col("f32")
+export of64 = pl.col("f64")
+export onan = pl.col("f_nan")
+export onz = pl.col("f_nz")
+export onull = pl.col("f_null")
+export od = pl.col("d")
+export ot = pl.col("t")
+export odt = pl.col("dt_us")
+export odu = pl.col("du_ms")
+export ocat = pl.col("cat")
+export os = pl.col("s")
 """
     plan = rs.compile(all_types_script)
     row_dict = {
@@ -652,16 +652,16 @@ def test_live_put_tightened_scalar_validation_fast_and_fallback() -> None:
 schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool }
 key entity = "symbol"
 key time = "timestamp"
-o = pl.col("close") + pl.col("qty").cast(pl.Float64)
-f = pl.col("flag")
+export o = pl.col("close") + pl.col("qty").cast(pl.Float64)
+export f = pl.col("flag")
 """
     fallback_script = """
 schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool, px: Decimal(18, 4) }
 key entity = "symbol"
 key time = "timestamp"
-o = pl.col("close") + pl.col("qty").cast(pl.Float64)
-f = pl.col("flag")
-p = pl.col("px")
+export o = pl.col("close") + pl.col("qty").cast(pl.Float64)
+export f = pl.col("flag")
+export p = pl.col("px")
 """
     fast_plan = rs.compile(fast_script)
     fallback_plan = rs.compile(fallback_script)
@@ -697,10 +697,10 @@ p = pl.col("px")
 schema { sym: String, ts: Int64, f32: Float32, dt_ms: Datetime(ms), s: String, cat: Categorical }
 key entity = "sym"
 key time = "ts"
-of32 = pl.col("f32")
-odt = pl.col("dt_ms")
-os = pl.col("s")
-ocat = pl.col("cat")
+export of32 = pl.col("f32")
+export odt = pl.col("dt_ms")
+export os = pl.col("s")
+export ocat = pl.col("cat")
 """
     edge_plan = rs.compile(edge_script)
     edge_ok = {
@@ -730,7 +730,7 @@ ocat = pl.col("cat")
         nanosecond = 7
 
     ns_plan = rs.compile(
-        'schema { sym: String, ts: Int64, dt_ns: Datetime(ns) }\nkey entity = "sym"\nkey time = "ts"\no = pl.col("dt_ns")\n'
+        'schema { sym: String, ts: Int64, dt_ns: Datetime(ns) }\nkey entity = "sym"\nkey time = "ts"\nexport o = pl.col("dt_ns")\n'
     )
     ns_out = rs.LiveEngine.build(ns_plan).put(
         {"sym": "A", "ts": 1, "dt_ns": _NsDatetime(1970, 1, 1, 0, 0, 0)}
@@ -757,10 +757,10 @@ ocat = pl.col("cat")
 
     # Regression P1: out-of-range Time(ns) and overflowing Date return raw int identically on wire & IPC fallback
     temporal_wire_plan = rs.compile(
-        'schema { sym: String, ts: Int64, t: Time, d: Date }\nkey entity = "sym"\nkey time = "ts"\not = $t\nod = $d\n'
+        'schema { sym: String, ts: Int64, t: Time, d: Date }\nkey entity = "sym"\nkey time = "ts"\nexport ot = $t\nexport od = $d\n'
     )
     temporal_ipc_plan = rs.compile(
-        'schema { sym: String, ts: Int64, t: Time, d: Date, px: Decimal(10, 2) }\nkey entity = "sym"\nkey time = "ts"\not = $t\nod = $d\nopx = $px\n'
+        'schema { sym: String, ts: Int64, t: Time, d: Date, px: Decimal(10, 2) }\nkey entity = "sym"\nkey time = "ts"\nexport ot = $t\nexport od = $d\nexport opx = $px\n'
     )
     for raw_t, raw_d in [(-1000, 3_000_000), (86_400_000_000_000, -3_000_000)]:
         w_res = rs.LiveEngine.build(temporal_wire_plan).put({"sym": "A", "ts": 1, "t": raw_t, "d": raw_d})
@@ -776,7 +776,7 @@ ocat = pl.col("cat")
         np = None
     if np is not None:
         cat_plan = rs.compile(
-            'schema { sym: String, ts: Int64, cat: Categorical }\nkey entity = "sym"\nkey time = "ts"\nocat = $cat\n'
+            'schema { sym: String, ts: Int64, cat: Categorical }\nkey entity = "sym"\nkey time = "ts"\nexport ocat = $cat\n'
         )
         cat_out = rs.LiveEngine.build(cat_plan).put(
             {"sym": "A", "ts": 1, "cat": np.bytes_(b"TECH")}

@@ -32,8 +32,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-ma2 = MEAN($close, 2).over("symbol")
-cs_rank = RANK(ma2).over("timestamp")
+export ma2 = MEAN($close, 2).over("symbol")
+export cs_rank = RANK(ma2).over("timestamp")
 """
 
 DOMAIN_SCRIPT = """
@@ -49,15 +49,15 @@ key time = "timestamp"
 
 const W = 4
 let ret1 = PCT_CHANGE($close, 1).over("symbol")
-ma_w = MEAN($close, W).over("symbol")
-std_w = STD($close, W).over("symbol")
-ema_w = EMA($close, W).over("symbol")
-beta_hl = BETA($high, $low, W).over("symbol")
-r2_hl = RSQUARE_XY($high, $low, W).over("symbol")
-cs_mean = MEAN(ma_w).over("timestamp")
-cs_rank = RANK(ma_w).over("timestamp")
+export ma_w = MEAN($close, W).over("symbol")
+export std_w = STD($close, W).over("symbol")
+export ema_w = EMA($close, W).over("symbol")
+export beta_hl = BETA($high, $low, W).over("symbol")
+export r2_hl = RSQUARE_XY($high, $low, W).over("symbol")
+export cs_mean = MEAN(ma_w).over("timestamp")
+export cs_rank = RANK(ma_w).over("timestamp")
 for k in [2, 3] {
-    lag_{k} = LAG($close, k).over("symbol")
+    export lag_{k} = LAG($close, k).over("symbol")
 }
 """
 
@@ -76,9 +76,9 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-price = OPT_PRICE($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
-delta = OPT_DELTA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
-gamma = OPT_GAMMA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export price = OPT_PRICE($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export delta = OPT_DELTA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export gamma = OPT_GAMMA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
 """
 
 
@@ -284,7 +284,7 @@ schema {
 """
     # E202: missing explicit .over(...)
     with pytest.raises(rs.RingStateError, match="E202"):
-        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nx = MEAN($close, 3)')
+        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport x = MEAN($close, 3)')
 
     # E204: unsupported List type in schema block
     bad_schema_script = """
@@ -295,22 +295,22 @@ schema {
 }
 key entity = "symbol"
 key time = "timestamp"
-x = $items
+export x = $items
 """
     with pytest.raises(rs.RingStateError, match="E204"):
         rs.compile(bad_schema_script)
 
     # E205: missing key config
     with pytest.raises(rs.RingStateError, match="E205"):
-        rs.compile(base_schema + 'x = MEAN($close, 2).over("symbol")')
+        rs.compile(base_schema + 'export x = MEAN($close, 2).over("symbol")')
 
     # E301: unknown variable
     with pytest.raises(rs.RingStateError, match="E301"):
-        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nx = unknown_var + 1.0')
+        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport x = unknown_var + 1.0')
 
     # OfflineOnly plan (lead / lookahead shift) rejected by StreamEngine & LiveEngine
     offline_plan = rs.compile(
-        base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nlead = LAG($close, -1).over("symbol")'
+        base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport lead = LAG($close, -1).over("symbol")'
     )
     assert offline_plan.is_streaming is False
     with pytest.raises(rs.RingStateError, match="offline"):
@@ -329,8 +329,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-ma2 = MEAN($close, 2, min_samples=1).over("symbol")
-cs_rank = RANK(ma2).over("timestamp")
+export ma2 = MEAN($close, 2, min_samples=1).over("symbol")
+export cs_rank = RANK(ma2).over("timestamp")
 """
     plan = rs.compile(inline_script)
     assert plan.entity_col == "symbol"
@@ -356,7 +356,7 @@ cs_rank = RANK(ma2).over("timestamp")
     assert b_out.equals(l_out)
 
     # Missing in-script schema -> E205 across all compile entrypoints
-    no_schema_script = 'key entity = "symbol"\nkey time = "timestamp"\nx = $close + 1.0'
+    no_schema_script = 'key entity = "symbol"\nkey time = "timestamp"\nexport x = $close + 1.0'
     for fn in (rs.compile, rs.batch, rs.stream, rs.live, rs.BatchEngine.compile, rs.StreamEngine.compile, rs.LiveEngine.compile):
         with pytest.raises(rs.RingStateError, match="E205"):
             fn(no_schema_script)
@@ -389,13 +389,13 @@ const WINDOWS: List[Int64]
 const SECTORS: List[String]
 
 for w in WINDOWS {
-    ma_{w} = MEAN($close, w).over("symbol") * ALPHA
+    export ma_{w} = MEAN($close, w).over("symbol") * ALPHA
 }
-in_pool = IS_IN($sector, SECTORS)
-net_fee = $fee + FEE_RATE
-after_cutoff = $trade_date >= CUTOFF
-after_open = $trade_time >= OPEN_TIME
-selected = if(USE_EMA, EMA($close, W).over("symbol"), MEAN($close, W).over("symbol"))
+export in_pool = IS_IN($sector, SECTORS)
+export net_fee = $fee + FEE_RATE
+export after_cutoff = $trade_date >= CUTOFF
+export after_open = $trade_time >= OPEN_TIME
+export selected = if(USE_EMA, EMA($close, W).over("symbol"), MEAN($close, W).over("symbol"))
 """
     consts = {
         "W": 2,

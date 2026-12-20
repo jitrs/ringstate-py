@@ -28,9 +28,9 @@ def test_list_operators_and_programmatic_lsp() -> None:
     script = (
         'key entity = "symbol"\n'
         'key time = "timestamp"\n'
-        'a = MAEN($close, 5).over("symbol")\n'
-        "b = MEAN($close, 5)\n"
-        'lead = LAG($close, -1).over("symbol")\n'
+        'export a = MAEN($close, 5).over("symbol")\n'
+        "export b = MEAN($close, 5)\n"
+        'export lead = LAG($close, -1).over("symbol")\n'
     )
     diags = lsp.analyze(script)
     codes = {d.code for d in diags}
@@ -47,17 +47,17 @@ def test_list_operators_and_programmatic_lsp() -> None:
         "    symbol: String\n"
         "    close: Float64\n"
         "}\n"
-        "x = $cl"
+        "export x = $cl"
     )
     col_items = lsp.complete(comp_script, len(comp_script.encode("utf-8")))
     assert [it.label for it in col_items] == ["$close"]
 
-    method_items = lsp.complete("x = $close.rolling_m", 20)
+    method_items = lsp.complete("export x = $close.rolling_m", 27)
     assert any(it.label == "rolling_mean" for it in method_items)
 
     # Hover & Signature Help
-    s_opt = "p = OPT_PRICE(true, $s, $k, $t, $r, $q, $v)"
-    h = lsp.hover(s_opt, 6)
+    s_opt = "export p = OPT_PRICE(true, $s, $k, $t, $r, $q, $v)"
+    h = lsp.hover(s_opt, 13)
     assert h is not None and "OPT_PRICE" in h.contents_markdown
     sig = lsp.signature_help(s_opt, s_opt.index("$t"))
     assert sig is not None
@@ -83,7 +83,7 @@ def test_stdio_jsonrpc_lsp_roundtrip() -> None:
                             "uri": "file:///test.txt",
                             "languageId": "plaintext",
                             "version": 1,
-                            "text": 'a = MAEN($close, 5).over("symbol")\n',
+                            "text": 'export a = MAEN($close, 5).over("symbol")\n',
                         }
                     },
                 }
@@ -95,7 +95,7 @@ def test_stdio_jsonrpc_lsp_roundtrip() -> None:
                     "method": "textDocument/hover",
                     "params": {
                         "textDocument": {"uri": "file:///test.txt"},
-                        "position": {"line": 0, "character": 21},
+                        "position": {"line": 0, "character": 28},
                     },
                 }
             ),
@@ -148,11 +148,11 @@ def test_in_script_schema_lsp() -> None:
         "}\n"
         'key entity = "symbol"\n'
         'key time = "timestamp"\n'
-        'ma2 = MEAN($close, 2).over("symbol")\n'
+        'export ma2 = MEAN($close, 2).over("symbol")\n'
     )
     assert lsp.analyze(valid_script) == []
 
-    bad_col_script = valid_script + "bad = $missing_col + 1.0\n"
+    bad_col_script = valid_script + "export bad = $missing_col + 1.0\n"
     diags = lsp.analyze(bad_col_script)
     assert any(d.code == "E301" for d in diags)
 
@@ -164,7 +164,7 @@ def test_in_script_schema_lsp() -> None:
         "}\n"
         'key entity = "symbol"\n'
         'key time = "timestamp"\n'
-        "x = $sc"
+        "export x = $sc"
     )
     items = lsp.complete(comp_script, len(comp_script.encode("utf-8")))
     assert [it.label for it in items] == ["$script_col"]
@@ -197,7 +197,7 @@ def test_stdio_lsp_framing_recovery_and_utf8_crlf() -> None:
                             "uri": "file:///utf8.txt",
                             "languageId": "plaintext",
                             "version": 1,
-                            "text": '# 中文\r\na = MAEN($close, 5).over("symbol")\r\n',
+                            "text": '# 中文\r\nexport a = MAEN($close, 5).over("symbol")\r\n',
                         }
                     },
                 }
@@ -235,4 +235,4 @@ def test_stdio_lsp_framing_recovery_and_utf8_crlf() -> None:
     assert init_resp["result"]["serverInfo"]["name"] == "ringstate-lsp"
     diag_notif = next(r for r in responses if r.get("method") == "textDocument/publishDiagnostics")
     e203 = next(d for d in diag_notif["params"]["diagnostics"] if d["code"] == "E203")
-    assert e203["range"]["start"] == {"line": 1, "character": 4}
+    assert e203["range"]["start"] == {"line": 1, "character": 11}
