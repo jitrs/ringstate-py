@@ -401,6 +401,37 @@ def _build_option_data(entities: int, ticks: int) -> tuple[pa.Schema, pa.Table, 
     return schema, full_table, tick_tables, live_rows
 
 
+def _hash_rows(rows: list[dict[str, Any]], dump_path: Path | None = None) -> str:
+    """Canonical IEEE-754 SHA-256 digest over native row dicts matching _hash_tables byte-for-byte."""
+    h = hashlib.sha256()
+    raw = bytearray() if dump_path is not None else None
+    if not rows:
+        if dump_path is not None:
+            dump_path.write_bytes(b"")
+        return h.hexdigest()
+    col_names = list(rows[0].keys())
+    header = (",".join(col_names) + "\n").encode("utf-8")
+    h.update(header)
+    for name in col_names:
+        for row in rows:
+            val = row[name]
+            if val is None:
+                h.update(b"\x00")
+                if raw is not None:
+                    raw.append(0)
+            else:
+                f = float(val)
+                chunk = QNAN_LE if math.isnan(f) else struct.pack("<d", f)
+                h.update(b"\x01")
+                h.update(chunk)
+                if raw is not None:
+                    raw.append(1)
+                    raw.extend(chunk)
+    if dump_path is not None and raw is not None:
+        dump_path.write_bytes(bytes(raw))
+    return h.hexdigest()
+
+
 def _hash_tables(tables: list[pa.Table], dump_path: Path | None = None) -> str:
     """Canonical IEEE-754 SHA-256 digest matching bench.mjs byte-for-byte."""
     h = hashlib.sha256()
@@ -569,7 +600,8 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
         _schema, full_table, tick_tables, live_rows = _build_option_data(entities, ticks)
 
     plan = rs.compile(w["script"])
-    outputs = len(plan.output_schema.names) - 2  # exclude entity_col & time_col
+    out_col_names = plan.output_schema.names
+    outputs = len(out_col_names) - 2  # exclude entity_col & time_col
     results: list[dict[str, Any]] = []
 
     def dump_file(mode: str) -> Path | None:
@@ -667,11 +699,11 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             "us_per_op": round((p_med * 1000.0) / entities, 2),
             "p50_us": round(_percentile(put_call_us, 0.50), 1),
             "p99_us": round(_percentile(put_call_us, 0.99), 1),
-            "sha256": _hash_tables(put_outs, dump_file("live_put")),
+            "sha256": _hash_rows(put_outs, dump_file("live_put")),
         }
     )
 
-    # 3b. LiveEngine.put_obj (Python dict input -> includes dict->Arrow conversion + IPC)
+    # 3b. LiveEngine.put_obj (Python dict input -> compact binary row wire -> native dict output)
     warm_lo = rs.LiveEngine.build(plan)
     warm_lo.step(warmup_table)
     put_obj_outs = [warm_lo.put(d) for d in final_dicts]
@@ -705,7 +737,7 @@ def _bench_workload(w: dict[str, Any], runs: int, dump_dir: Path | None) -> list
             "us_per_op": round((po_med * 1000.0) / entities, 2),
             "p50_us": round(_percentile(put_obj_call_us, 0.50), 1),
             "p99_us": round(_percentile(put_obj_call_us, 0.99), 1),
-            "sha256": _hash_tables(put_obj_outs, dump_file("live_put_obj")),
+            "sha256": _hash_rows(put_obj_outs, dump_file("live_put_obj")),
         }
     )
 

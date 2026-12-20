@@ -1,4 +1,4 @@
-"""Internal frozen-schema single-row binary wire encoder for LiveEngine.put."""
+"""Internal frozen-schema single-row binary wire codec for LiveEngine.put."""
 
 from __future__ import annotations
 
@@ -344,19 +344,111 @@ def _extract_row_mapping_fast(row: Any) -> Mapping[str, Any] | None:
     return None
 
 
+_DIRECT_DECODE_KINDS = frozenset(
+    {
+        int(_K.INT8),
+        int(_K.INT16),
+        int(_K.INT32),
+        int(_K.INT64),
+        int(_K.U_INT8),
+        int(_K.U_INT16),
+        int(_K.U_INT32),
+        int(_K.U_INT64),
+        int(_K.FLOAT32),
+        int(_K.FLOAT64),
+        int(_K.DATETIME_NS),
+        int(_K.DURATION_NS),
+    }
+)
+
+
+def _decode_temporal_scalar(kind: int, val: int, is_utc: bool) -> Any:
+    try:
+        if kind == _K.DATE:
+            return _EPOCH_DATE + _dt.timedelta(days=val)
+        if kind == _K.TIME:
+            if 0 <= val < 86_400_000_000_000:
+                us = val // 1000
+                s, us = divmod(us, 1_000_000)
+                m, s = divmod(s, 60)
+                h, m = divmod(m, 60)
+                return _dt.time(h, m, s, us)
+            return val
+        if kind == _K.DATETIME_MS:
+            epoch = _EPOCH_DT_UTC if is_utc else _EPOCH_DT_NAIVE
+            return epoch + _dt.timedelta(milliseconds=val)
+        if kind == _K.DATETIME_US:
+            epoch = _EPOCH_DT_UTC if is_utc else _EPOCH_DT_NAIVE
+            return epoch + _dt.timedelta(microseconds=val)
+        if kind == _K.DURATION_MS:
+            return _dt.timedelta(milliseconds=val)
+        if kind == _K.DURATION_US:
+            return _dt.timedelta(microseconds=val)
+    except OverflowError:
+        return val
+    return val
+
+
+_WIDTH: dict[int, int] = {
+    _K.BOOL: 1,
+    _K.INT8: 1,
+    _K.INT16: 2,
+    _K.INT32: 4,
+    _K.INT64: 8,
+    _K.U_INT8: 1,
+    _K.U_INT16: 2,
+    _K.U_INT32: 4,
+    _K.U_INT64: 8,
+    _K.FLOAT32: 4,
+    _K.FLOAT64: 8,
+    _K.DATE: 4,
+    _K.TIME: 8,
+    _K.DATETIME_MS: 8,
+    _K.DATETIME_US: 8,
+    _K.DATETIME_NS: 8,
+    _K.DURATION_MS: 8,
+    _K.DURATION_US: 8,
+    _K.DURATION_NS: 8,
+    _K.STRING: 4,
+    _K.CATEGORICAL: 4,
+}
+
+
+def _arrow_type_matches_kind(dtype: pa.DataType, kind: int) -> bool:
+    if kind == _K.DATETIME_MS:
+        return pa.types.is_timestamp(dtype) and dtype.unit == "ms" and dtype.tz in (None, "UTC")
+    if kind == _K.DATETIME_US:
+        return pa.types.is_timestamp(dtype) and dtype.unit == "us" and dtype.tz in (None, "UTC")
+    if kind == _K.DATETIME_NS:
+        return pa.types.is_timestamp(dtype) and dtype.unit == "ns" and dtype.tz in (None, "UTC")
+    if kind == _K.CATEGORICAL:
+        return pa.types.is_dictionary(dtype) and (
+            pa.types.is_string(dtype.value_type) or pa.types.is_large_string(dtype.value_type)
+        )
+    return _arrow_type_to_kind(dtype) == kind
+
+
 class PyRowEncoder:
-    """Precompiled frozen-schema binary row encoder for Python LiveEngine.put."""
+    """Precompiled frozen-schema binary row codec for Python LiveEngine.put."""
 
     __slots__ = (
+        "_entity_idx",
         "_fields",
         "_fixed_struct",
+        "_in_arrow_specs",
+        "_in_header_len",
         "_layout_id_bytes",
         "_n_fields",
+        "_out_fixed_off",
+        "_out_fixed_struct",
+        "_out_header_len",
+        "_out_specs",
         "_val_bytes",
     )
 
-    def __init__(self, layout: _ffi.RowLayout) -> None:
+    def __init__(self, layout: _ffi.RowLayout, output_schema: pa.Schema) -> None:
         self._layout_id_bytes: bytes = struct.pack("<I", layout.layout_id)
+        self._entity_idx: int = int(layout.entity_idx)
         self._fields: tuple[tuple[str, int], ...] = tuple(
             (f.name, int(f.kind)) for f in layout.input_fields
         )
@@ -364,15 +456,115 @@ class PyRowEncoder:
         self._val_bytes: int = (self._n_fields + 7) // 8
         fmt = "<" + "".join(_FMT[kind] for _, kind in self._fields)
         self._fixed_struct: struct.Struct = struct.Struct(fmt)
+        self._in_header_len: int = 4 + self._val_bytes + self._fixed_struct.size
+
+        in_arrow_specs: list[tuple[str, int, int, int, int, int]] = []
+        off = 4 + self._val_bytes
+        for i, (name, kind) in enumerate(self._fields):
+            w = _WIDTH[kind]
+            in_arrow_specs.append((name, kind, 4 + (i >> 3), 1 << (i & 7), off, w))
+            off += w
+        self._in_arrow_specs: tuple[tuple[str, int, int, int, int, int], ...] = tuple(
+            in_arrow_specs
+        )
+
+        out_val_bytes = (len(layout.output_fields) + 7) // 8
+        self._out_fixed_off: int = 4 + out_val_bytes
+        out_fmt = "<" + "".join(_FMT[int(f.kind)] for f in layout.output_fields)
+        self._out_fixed_struct: struct.Struct = struct.Struct(out_fmt)
+        self._out_header_len: int = self._out_fixed_off + self._out_fixed_struct.size
+
+        schema_by_name = {field.name: field.type for field in output_schema}
+        out_specs: list[tuple[str, int, int, int, bool, bool]] = []
+        for i, f in enumerate(layout.output_fields):
+            kind = int(f.kind)
+            dtype = schema_by_name.get(f.name)
+            is_utc = bool(
+                dtype is not None
+                and pa.types.is_timestamp(dtype)
+                and dtype.tz is not None
+            )
+            out_specs.append(
+                (
+                    f.name,
+                    kind,
+                    4 + (i >> 3),
+                    1 << (i & 7),
+                    kind in _DIRECT_DECODE_KINDS,
+                    is_utc,
+                )
+            )
+        self._out_specs: tuple[tuple[str, int, int, int, bool, bool], ...] = tuple(out_specs)
+
+    def _try_encode_arrow(self, row: pa.Table | pa.RecordBatch) -> bytes | None:
+        if len(row) != 1:
+            return None
+        schema = row.schema
+        name_to_idx: dict[str, int] = {}
+        for idx, field in enumerate(schema):
+            if field.name in name_to_idx:
+                return None
+            name_to_idx[field.name] = idx
+
+        is_table = isinstance(row, pa.Table)
+        cols: list[pa.Array] = []
+        for i, (name, kind, _bi, _bm, _off, _w) in enumerate(self._in_arrow_specs):
+            ci = name_to_idx.get(name)
+            if ci is None:
+                return None
+            dt = schema.field(ci).type
+            if not _arrow_type_matches_kind(dt, kind):
+                if i == self._entity_idx and (
+                    _arrow_type_matches_kind(dt, _K.STRING)
+                    or _arrow_type_matches_kind(dt, _K.CATEGORICAL)
+                ):
+                    pass
+                else:
+                    return None
+            if is_table:
+                col = row.column(ci)
+                if col.num_chunks != 1:
+                    return None
+                cols.append(col.chunk(0))
+            else:
+                cols.append(row.column(ci))
+
+        buf = bytearray(self._in_header_len)
+        buf[0:4] = self._layout_id_bytes
+        var_parts: list[bytes] = []
+
+        for arr, (_name, kind, byte_idx, bit_mask, off, w) in zip(
+            cols, self._in_arrow_specs, strict=True
+        ):
+            if arr.null_count != 0:
+                continue
+            buf[byte_idx] |= bit_mask
+            if kind == _K.STRING or kind == _K.CATEGORICAL:
+                s = arr[0].as_py()
+                if not isinstance(s, str):
+                    return None
+                b = s.encode("utf-8")
+                if len(b) > _U32_MAX:
+                    return None
+                struct.pack_into("<I", buf, off, len(b))
+                var_parts.append(b)
+            elif kind == _K.BOOL:
+                buf[off] = 1 if arr[0].as_py() else 0
+            else:
+                raw_buf = arr.buffers()[1]
+                if raw_buf is None:
+                    return None
+                start = arr.offset * w
+                buf[off : off + w] = memoryview(raw_buf)[start : start + w]
+
+        if var_parts:
+            buf.extend(b"".join(var_parts))
+        return bytes(buf)
 
     def try_encode_row(self, row: Any) -> bytes | None:
-        """Encode a Python row object into the wire frame, or return None to fall back to IPC.
-
-        1-row PyArrow Tables/RecordBatches stay on C++ Arrow IPC (~6 us) because per-column
-        Python buffer extraction over 16+ columns is slower than a single C++ IPC stream write.
-        """
+        """Encode a Python row object or 1-row Arrow Table/RecordBatch into the wire frame."""
         if isinstance(row, (pa.Table, pa.RecordBatch)):
-            return None
+            return self._try_encode_arrow(row)
 
         mapping = _extract_row_mapping_fast(row)
         if mapping is None:
@@ -403,3 +595,52 @@ class PyRowEncoder:
         if var_parts:
             return self._layout_id_bytes + bytes(val_bytes) + fixed_bytes + b"".join(var_parts)
         return self._layout_id_bytes + bytes(val_bytes) + fixed_bytes
+
+    def decode_output_dict(self, data: bytes) -> dict[str, Any]:
+        """Decode a compact binary row wire output directly into a Python dict."""
+        n_bytes = len(data)
+        if n_bytes < self._out_header_len:
+            raise _ringstate_err(
+                f"truncated row wire output: got {n_bytes} bytes, expected >= {self._out_header_len}"
+            )
+        if data[:4] != self._layout_id_bytes:
+            got_id = struct.unpack_from("<I", data, 0)[0]
+            exp_id = struct.unpack_from("<I", self._layout_id_bytes, 0)[0]
+            raise _ringstate_err(
+                f"row wire output layout_id mismatch: got {got_id}, expected {exp_id}"
+            )
+
+        raw = self._out_fixed_struct.unpack_from(data, self._out_fixed_off)
+        out: dict[str, Any] = {}
+        var_pos = self._out_header_len
+
+        for i, (name, kind, byte_idx, bit_mask, is_direct, is_utc) in enumerate(self._out_specs):
+            if not (data[byte_idx] & bit_mask):
+                out[name] = None
+                continue
+            val = raw[i]
+            if is_direct:
+                out[name] = val
+            elif kind == _K.STRING or kind == _K.CATEGORICAL:
+                end = var_pos + val
+                if end > n_bytes:
+                    raise _ringstate_err(f"truncated row wire UTF-8 payload for '{name}'")
+                try:
+                    out[name] = data[var_pos:end].decode("utf-8")
+                except UnicodeDecodeError as exc:
+                    raise _ringstate_err(
+                        f"invalid UTF-8 in row wire output '{name}': {exc}"
+                    ) from exc
+                var_pos = end
+            elif kind == _K.BOOL:
+                if val > 1:
+                    raise _ringstate_err(
+                        f"invalid Bool byte {val} in row wire output '{name}'"
+                    )
+                out[name] = val != 0
+            else:
+                out[name] = _decode_temporal_scalar(kind, val, is_utc)
+
+        if var_pos != n_bytes:
+            raise _ringstate_err(f"row wire output has {n_bytes - var_pos} trailing bytes")
+        return out

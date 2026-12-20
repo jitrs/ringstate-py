@@ -229,8 +229,8 @@ def test_live_put_revision_commit_null_padding_and_guards() -> None:
 
     # Tick 1: A=10, B=20
     p1_a = live_eng.put({"timestamp": 1, "symbol": "A", "close": 10.0})
-    assert p1_a["ma2"].to_pylist() == [10.0]
-    assert p1_a["cs_rank"].to_pylist() == [None]
+    assert p1_a["ma2"] == 10.0
+    assert p1_a["cs_rank"] is None
 
     # Guard: step() must fail without mutating state while uncommitted put() exists
     with pytest.raises(rs.RingStateError, match="uncommitted put"):
@@ -251,8 +251,8 @@ def test_live_put_revision_commit_null_padding_and_guards() -> None:
     # Tick 2: A revised 12.0 -> 14.0 (no double-counting); B missing -> null-padded on commit
     live_eng.put({"timestamp": 2, "symbol": "A", "close": 12.0})
     p2_rev = live_eng.put({"timestamp": 2, "symbol": "A", "close": 14.0})
-    assert p2_rev["ma2"].to_pylist() == [12.0]
-    assert p2_rev["cs_rank"].to_pylist() == [None]
+    assert p2_rev["ma2"] == 12.0
+    assert p2_rev["cs_rank"] is None
     c2 = live_eng.commit()
 
     # Tick 3: empty tick advanced via commit_at(3)

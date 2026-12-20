@@ -13,7 +13,11 @@ from typing import Any
 import _ringstate_native as _ffi
 import pyarrow as pa
 
-from ._row_wire import PyRowEncoder, validate_python_scalar_for_arrow
+from ._row_wire import (
+    PyRowEncoder,
+    _decode_temporal_scalar,
+    validate_python_scalar_for_arrow,
+)
 
 RingStateError = _ffi.FfiErrorException
 _UNSET = object()
@@ -256,6 +260,29 @@ def _ipc_to_table(ipc_bytes: bytes) -> pa.Table:
         return reader.read_all()
 
 
+def _table_row0_to_dict(tbl: pa.Table) -> dict[str, Any]:
+    """Extract row 0 of a 1-row PyArrow Table as a plain Python dict (pandas-independent)."""
+    out: dict[str, Any] = {}
+    for field, col in zip(tbl.schema, tbl.columns, strict=True):
+        scalar = col[0]
+        if not scalar.is_valid:
+            out[field.name] = None
+            continue
+        ft = field.type
+        if (pa.types.is_timestamp(ft) or pa.types.is_duration(ft)) and ft.unit == "ns":
+            out[field.name] = col.cast(pa.int64())[0].as_py()
+        elif pa.types.is_time64(ft) and ft.unit == "ns":
+            raw_ns = col.cast(pa.int64())[0].as_py()
+            out[field.name] = _decode_temporal_scalar(int(_ffi.RowFieldKind.TIME), raw_ns, False)
+        else:
+            try:
+                out[field.name] = scalar.as_py()
+            except OverflowError:
+                raw_type = pa.int32() if pa.types.is_date32(ft) else pa.int64()
+                out[field.name] = col.cast(raw_type)[0].as_py()
+    return out
+
+
 def _is_pandas_dataframe(obj: Any) -> bool:
     return (
         type(obj).__module__.startswith("pandas")
@@ -359,7 +386,11 @@ def _row_to_table(row: Any, input_schema: pa.Schema) -> pa.Table:
             decoded = (
                 raw_bytes.decode("utf-8") if isinstance(raw_bytes, (bytes, bytearray)) else raw_bytes
             )
-            target_type = field.type if _is_string_arrow_type(field.type) else pa.string()
+            target_type = (
+                field.type
+                if (_is_string_arrow_type(field.type) or pa.types.is_dictionary(field.type))
+                else pa.string()
+            )
             arrays.append(pa.array([decoded], type=target_type))
         elif val_kind is not None and val_kind not in ("O", "V"):
             arrays.append(pa.array([val]))
@@ -528,7 +559,9 @@ class LiveEngine(_EngineMixin):
     def _get_row_encoder(self) -> PyRowEncoder | None:
         if self._row_encoder is _UNSET:
             layout = self._inner.row_layout()
-            self._row_encoder = PyRowEncoder(layout) if layout is not None else None
+            self._row_encoder = (
+                PyRowEncoder(layout, self.output_schema) if layout is not None else None
+            )
         return self._row_encoder
 
     @classmethod
@@ -560,15 +593,15 @@ class LiveEngine(_EngineMixin):
         """
         return _ipc_to_table(self._inner.step(_table_to_ipc(ticks_table, self._get_input_schema)))
 
-    def put(self, row: Any) -> pa.Table:
-        """Insert or revise a single entity row (1-row table or Python row object)."""
+    def put(self, row: Any) -> dict[str, Any]:
+        """Insert or revise a single entity row and return the preview row as a dict."""
         encoder = self._get_row_encoder()
         if encoder is not None:
             wire = encoder.try_encode_row(row)
             if wire is not None:
-                return _ipc_to_table(self._inner.put_row_wire(wire, True))
+                return encoder.decode_output_dict(self._inner.put_row_wire(wire, False))
         table = row if _is_arrow_or_polars_table(row) else _row_to_table(row, self._get_input_schema())
-        return _ipc_to_table(self._inner.put(_table_to_ipc(table)))
+        return _table_row0_to_dict(_ipc_to_table(self._inner.put(_table_to_ipc(table))))
 
     def commit(self) -> pa.Table:
         return _ipc_to_table(self._inner.commit())

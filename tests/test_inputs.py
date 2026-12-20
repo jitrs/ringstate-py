@@ -315,10 +315,11 @@ def test_live_put_row_object_adapters_and_validation() -> None:
     for row_obj in candidates:
         eng = rs.LiveEngine.build(plan)
         preview = eng.put(row_obj)
+        assert isinstance(preview, dict)
         if expected_preview is None:
             expected_preview = preview
         else:
-            assert preview.equals(expected_preview)
+            assert preview == expected_preview
         committed = eng.commit()
         assert committed["ma2"].to_pylist() == [10.0]
         assert committed["cs_rank"].to_pylist() == [1.0]
@@ -376,7 +377,7 @@ def test_live_put_row_object_adapters_and_validation() -> None:
         }
     )
     stub_eng = rs.LiveEngine.build(plan)
-    assert stub_eng.put(ok_1row_stub).equals(expected_preview)
+    assert stub_eng.put(ok_1row_stub) == expected_preview
     stub_committed = stub_eng.commit()
     assert stub_committed["ma2"].to_pylist() == [10.0]
     assert stub_committed["cs_rank"].to_pylist() == [1.0]
@@ -461,7 +462,7 @@ def test_numpy_typed_arrays_bytes_and_live_put_mismatch() -> None:
         {"timestamp": np.int64(1), "symbol": np.bytes_(b"A"), "close": np.float64(10.0)},
     ):
         eng = rs.LiveEngine.build(plan)
-        assert eng.put(ok_row).equals(expected_put)
+        assert eng.put(ok_row) == expected_put
 
     # Temporal NumPy scalars (datetime64[us] / timedelta64[ms]) preserve native unit
     ts_script = """
@@ -483,7 +484,7 @@ ma2 = MEAN($close, 2).over("symbol")
             "close": np.float64(10.0),
         }
     )
-    assert ts_out["ma2"].to_pylist() == [10.0]
+    assert ts_out["ma2"] == 10.0
 
     # Unit mismatch (datetime64[ms] for Datetime("us")) rejected by Rust
     with pytest.raises(rs.RingStateError, match=r"time unit mismatch"):
@@ -613,20 +614,20 @@ os = pl.col("s")
     # Compare against forced Arrow IPC path
     ipc_eng = rs.LiveEngine.build(plan)
     ipc_tbl = rs._row_to_table(row_dict, ipc_eng.input_schema)
-    ipc_out = rs._ipc_to_table(ipc_eng._inner.put(rs._table_to_ipc(ipc_tbl)))
+    ipc_out = rs._table_row0_to_dict(rs._ipc_to_table(ipc_eng._inner.put(rs._table_to_ipc(ipc_tbl))))
 
-    assert wire_out.schema == ipc_out.schema
-    for col_name in wire_out.column_names:
-        w_val = wire_out[col_name][0].as_py()
-        i_val = ipc_out[col_name][0].as_py()
+    assert list(wire_out.keys()) == list(ipc_out.keys())
+    for col_name in wire_out:
+        w_val = wire_out[col_name]
+        i_val = ipc_out[col_name]
         if isinstance(w_val, float) and math.isnan(w_val):
             assert isinstance(i_val, float) and math.isnan(i_val)
         else:
             assert w_val == i_val, f"mismatch on {col_name}: {w_val!r} vs {i_val!r}"
     # Verify -0.0 sign bit and null vs NaN distinction
-    assert struct.pack("<d", wire_out["onz"][0].as_py()) == struct.pack("<d", -0.0)
-    assert wire_out["onull"][0].as_py() is None
-    assert math.isnan(wire_out["onan"][0].as_py())
+    assert struct.pack("<d", wire_out["onz"]) == struct.pack("<d", -0.0)
+    assert wire_out["onull"] is None
+    assert math.isnan(wire_out["onan"])
 
     # Sliced 1-row Arrow Table (offset > 0) and RecordBatch must read row 1, not row 0
     two_rows = pa.table(
@@ -638,10 +639,10 @@ os = pl.col("s")
     )
     eng_s1 = rs.LiveEngine.compile(SCRIPT)
     out_s1 = eng_s1.put(two_rows.slice(1, 1))
-    assert out_s1["ma2"].to_pylist() == [99.5]
+    assert out_s1["ma2"] == 99.5
     eng_s2 = rs.LiveEngine.compile(SCRIPT)
     out_s2 = eng_s2.put(two_rows.to_batches()[0].slice(1, 1))
-    assert out_s2["ma2"].to_pylist() == [99.5]
+    assert out_s2["ma2"] == 99.5
 
 
 def test_live_put_tightened_scalar_validation_fast_and_fallback() -> None:
@@ -711,18 +712,18 @@ ocat = pl.col("cat")
         "cat": None,
     }
     edge_out = rs.LiveEngine.build(edge_plan).put(edge_ok)
-    assert math.isinf(edge_out["of32"][0].as_py()) and edge_out["of32"][0].as_py() > 0
-    assert edge_out["os"][0].as_py() == ""
-    assert edge_out["ocat"][0].as_py() is None
+    assert math.isinf(edge_out["of32"]) and edge_out["of32"] > 0
+    assert edge_out["os"] == ""
+    assert edge_out["ocat"] is None
 
     # IEEE-754 float32 midpoint: 3.4028235e38 rounds to finite f32::MAX (not inf)
     f32_mid_out = rs.LiveEngine.build(edge_plan).put({**edge_ok, "f32": 3.4028235e38})
-    assert math.isfinite(f32_mid_out["of32"][0].as_py())
+    assert math.isfinite(f32_mid_out["of32"])
 
     # Large int (> i64) into Float64 matches across fast path & Decimal IPC fallback
     big_int_fast = rs.LiveEngine.build(fast_plan).put({**base, "close": 10**20})
     big_int_fb = rs.LiveEngine.build(fallback_plan).put({**base, "close": 10**20})
-    assert big_int_fast["o"][0].as_py() == big_int_fb["o"][0].as_py()
+    assert big_int_fast["o"] == big_int_fb["o"]
 
     # Subclass nanosecond attribute preserved on Datetime(ns)
     class _NsDatetime(dt.datetime):
@@ -734,7 +735,7 @@ ocat = pl.col("cat")
     ns_out = rs.LiveEngine.build(ns_plan).put(
         {"sym": "A", "ts": 1, "dt_ns": _NsDatetime(1970, 1, 1, 0, 0, 0)}
     )
-    assert ns_out["o"].cast(pa.int64())[0].as_py() == 7
+    assert ns_out["o"] == 7
 
     for bad_edge in [
         {**edge_ok, "f32": 10**400},
@@ -745,3 +746,31 @@ ocat = pl.col("cat")
     ]:
         with pytest.raises(rs.RingStateError):
             rs.LiveEngine.build(edge_plan).put(bad_edge)
+
+    # Regression P1: out-of-range Time(ns) and overflowing Date return raw int identically on wire & IPC fallback
+    temporal_wire_plan = rs.compile(
+        'schema { sym: String, ts: Int64, t: Time, d: Date }\nkey entity = "sym"\nkey time = "ts"\not = $t\nod = $d\n'
+    )
+    temporal_ipc_plan = rs.compile(
+        'schema { sym: String, ts: Int64, t: Time, d: Date, px: Decimal(10, 2) }\nkey entity = "sym"\nkey time = "ts"\not = $t\nod = $d\nopx = $px\n'
+    )
+    for raw_t, raw_d in [(-1000, 3_000_000), (86_400_000_000_000, -3_000_000)]:
+        w_res = rs.LiveEngine.build(temporal_wire_plan).put({"sym": "A", "ts": 1, "t": raw_t, "d": raw_d})
+        i_res = rs.LiveEngine.build(temporal_ipc_plan).put(
+            {"sym": "A", "ts": 1, "t": raw_t, "d": raw_d, "px": None}
+        )
+        assert w_res["ot"] == raw_t and i_res["ot"] == raw_t
+        assert w_res["od"] == raw_d and i_res["od"] == raw_d
+
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    if np is not None:
+        cat_plan = rs.compile(
+            'schema { sym: String, ts: Int64, cat: Categorical }\nkey entity = "sym"\nkey time = "ts"\nocat = $cat\n'
+        )
+        cat_out = rs.LiveEngine.build(cat_plan).put(
+            {"sym": "A", "ts": 1, "cat": np.bytes_(b"TECH")}
+        )
+        assert cat_out["ocat"] == "TECH"
