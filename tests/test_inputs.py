@@ -688,7 +688,7 @@ p = pl.col("px")
     # non-UTC zero-offset ZoneInfo rejected, unpaired surrogate & invalid UTF-8 -> RingStateError.
     import datetime as dt
     import math
-    from zoneinfo import ZoneInfo
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
     class _SymStr(str):
         pass
@@ -737,13 +737,21 @@ ocat = pl.col("cat")
     )
     assert ns_out["o"] == 7
 
-    for bad_edge in [
+    bad_edges: list[dict[str, object]] = [
         {**edge_ok, "f32": 10**400},
-        {**edge_ok, "dt_ms": dt.datetime(2024, 1, 15, 12, 0, tzinfo=ZoneInfo("Europe/London"))},
+        {**edge_ok, "dt_ms": dt.datetime(2024, 1, 15, 12, 0, tzinfo=dt.timezone(dt.timedelta(0), "GMT"))},
         {**edge_ok, "dt_ms": dt.datetime(2024, 1, 1, 9, 0, 0, 500)},
         {**edge_ok, "s": "\ud800"},
         {**edge_ok, "s": b"\xff"},
-    ]:
+    ]
+    try:
+        bad_edges.append(
+            {**edge_ok, "dt_ms": dt.datetime(2024, 1, 15, 12, 0, tzinfo=ZoneInfo("Europe/London"))}
+        )
+    except ZoneInfoNotFoundError:
+        pass
+
+    for bad_edge in bad_edges:
         with pytest.raises(rs.RingStateError):
             rs.LiveEngine.build(edge_plan).put(bad_edge)
 
