@@ -130,6 +130,40 @@ FfiBuf_u8 boltffi_buf_with_len(uintptr_t len);
 FfiBuf_u8 boltffi_callback_error(const uint8_t *message, uintptr_t length);
 FfiStatus boltffi_last_error_message(FfiString *out);
 void boltffi_clear_last_error(void);
+typedef uint32_t ___FfiConstValue;
+#define FFI_CONST_VALUE_INT ((___FfiConstValue)0)
+#define FFI_CONST_VALUE_U_INT ((___FfiConstValue)1)
+#define FFI_CONST_VALUE_FLOAT ((___FfiConstValue)2)
+#define FFI_CONST_VALUE_BOOL ((___FfiConstValue)3)
+#define FFI_CONST_VALUE_STRING ((___FfiConstValue)4)
+#define FFI_CONST_VALUE_DECIMAL ((___FfiConstValue)5)
+#define FFI_CONST_VALUE_DATE ((___FfiConstValue)6)
+#define FFI_CONST_VALUE_TIME ((___FfiConstValue)7)
+#define FFI_CONST_VALUE_INT_LIST ((___FfiConstValue)8)
+#define FFI_CONST_VALUE_FLOAT_LIST ((___FfiConstValue)9)
+#define FFI_CONST_VALUE_STRING_LIST ((___FfiConstValue)10)
+typedef int32_t ___RowFieldKind;
+#define ROW_FIELD_KIND_BOOL ((___RowFieldKind)0)
+#define ROW_FIELD_KIND_INT8 ((___RowFieldKind)1)
+#define ROW_FIELD_KIND_INT16 ((___RowFieldKind)2)
+#define ROW_FIELD_KIND_INT32 ((___RowFieldKind)3)
+#define ROW_FIELD_KIND_INT64 ((___RowFieldKind)4)
+#define ROW_FIELD_KIND_U_INT8 ((___RowFieldKind)5)
+#define ROW_FIELD_KIND_U_INT16 ((___RowFieldKind)6)
+#define ROW_FIELD_KIND_U_INT32 ((___RowFieldKind)7)
+#define ROW_FIELD_KIND_U_INT64 ((___RowFieldKind)8)
+#define ROW_FIELD_KIND_FLOAT32 ((___RowFieldKind)9)
+#define ROW_FIELD_KIND_FLOAT64 ((___RowFieldKind)10)
+#define ROW_FIELD_KIND_DATE ((___RowFieldKind)11)
+#define ROW_FIELD_KIND_TIME ((___RowFieldKind)12)
+#define ROW_FIELD_KIND_DATETIME_MS ((___RowFieldKind)13)
+#define ROW_FIELD_KIND_DATETIME_US ((___RowFieldKind)14)
+#define ROW_FIELD_KIND_DATETIME_NS ((___RowFieldKind)15)
+#define ROW_FIELD_KIND_DURATION_MS ((___RowFieldKind)16)
+#define ROW_FIELD_KIND_DURATION_US ((___RowFieldKind)17)
+#define ROW_FIELD_KIND_DURATION_NS ((___RowFieldKind)18)
+#define ROW_FIELD_KIND_STRING ((___RowFieldKind)19)
+#define ROW_FIELD_KIND_CATEGORICAL ((___RowFieldKind)20)
 void boltffi_release_class_13ringstate_ffi11BatchEngine(uint64_t handle);
 uint64_t boltffi_init_class_13ringstate_ffi11BatchEngine5build(uint64_t plan);
 FfiBuf_u8 boltffi_init_class_13ringstate_ffi11BatchEngine7compile(const uint8_t *script_ptr, uintptr_t script_len, const uint8_t *options_ptr, uintptr_t options_len, uint64_t *return_out);
@@ -143,6 +177,8 @@ void boltffi_release_class_13ringstate_ffi10LiveEngine(uint64_t handle);
 FfiBuf_u8 boltffi_init_class_13ringstate_ffi10LiveEngine5build(uint64_t plan, uint64_t *return_out);
 FfiBuf_u8 boltffi_init_class_13ringstate_ffi10LiveEngine7compile(const uint8_t *script_ptr, uintptr_t script_len, const uint8_t *options_ptr, uintptr_t options_len, uint64_t *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine3put(uint64_t receiver, const uint8_t *ipc_bytes_ptr, uintptr_t ipc_bytes_len, FfiBuf_u8 *return_out);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine10row_layout(uint64_t receiver);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine12put_row_wire(uint64_t receiver, const uint8_t *row_bytes_ptr, uintptr_t row_bytes_len, bool return_ipc, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine6commit(uint64_t receiver, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at(uint64_t receiver, int64_t ts, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine4step(uint64_t receiver, const uint8_t *ipc_bytes_ptr, uintptr_t ipc_bytes_len, FfiBuf_u8 *return_out);

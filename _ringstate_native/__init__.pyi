@@ -7,6 +7,9 @@ from dataclasses import dataclass
 
 
 
+from enum import IntEnum
+
+
 
 
 
@@ -20,6 +23,15 @@ class CompileOptions:
     fast_math: bool
     opt_iter_limit: int | None
     opt_node_limit: int | None
+    consts: list[FfiConstEntry]
+
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstEntry:
+    """Named compile-time constant entry passed in [`CompileOptions::consts`]."""
+    name: str
+    value: FfiConstValue
 
 
 
@@ -105,6 +117,112 @@ class LspSignatureHelp:
 
 
 
+@dataclass(frozen=True, slots=True)
+class RowFieldSpec:
+    """Single field descriptor in [`RowLayout`]."""
+    name: str
+    kind: RowFieldKind
+
+
+
+@dataclass(frozen=True, slots=True)
+class RowLayout:
+    """Authoritative frozen-schema single-row wire layout exported by [`crate::LiveEngine`]."""
+    layout_id: int
+    entity_idx: int
+    time_idx: int
+    input_fields: list[RowFieldSpec]
+    output_fields: list[RowFieldSpec]
+
+
+
+
+class FfiConstValue:
+    """Externally supplied compile-time constant value across the FFI boundary."""
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueInt(FfiConstValue):
+    field_0: int
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueUInt(FfiConstValue):
+    field_0: int
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueFloat(FfiConstValue):
+    field_0: float
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueBool(FfiConstValue):
+    field_0: bool
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueString(FfiConstValue):
+    field_0: str
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueDecimal(FfiConstValue):
+    field_0: str
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueDate(FfiConstValue):
+    field_0: int
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueTime(FfiConstValue):
+    field_0: int
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueIntList(FfiConstValue):
+    field_0: list[int]
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueFloatList(FfiConstValue):
+    field_0: list[float]
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueStringList(FfiConstValue):
+    field_0: list[str]
+
+
+
+
+class RowFieldKind(IntEnum):
+    """Fixed-width or UTF-8 field kind in the frozen-schema single-row wire codec."""
+    BOOL = 0
+    INT8 = 1
+    INT16 = 2
+    INT32 = 3
+    INT64 = 4
+    U_INT8 = 5
+    U_INT16 = 6
+    U_INT32 = 7
+    U_INT64 = 8
+    FLOAT32 = 9
+    FLOAT64 = 10
+    DATE = 11
+    TIME = 12
+    DATETIME_MS = 13
+    DATETIME_US = 14
+    DATETIME_NS = 15
+    DURATION_MS = 16
+    DURATION_US = 17
+    DURATION_NS = 18
+    STRING = 19
+    CATEGORICAL = 20
+
 
 
 class BatchEngine:
@@ -161,6 +279,16 @@ class LiveEngine:
     def put(self, ipc_bytes: bytes) -> bytes:
         """Ingest a single-entity Arrow IPC update for real-time preview
         (cross-section output columns are filled with `null`).
+        """
+    def row_layout(self) -> RowLayout | None:
+        """Internal: export the frozen-schema single-row binary wire layout, or `None`
+        if the schema uses types that remain on the Arrow IPC path.
+        """
+    def put_row_wire(self, row_bytes: bytes, return_ipc: bool) -> bytes:
+        """Internal: ingest a single-entity row encoded in the frozen-schema binary wire format.
+
+        When `return_ipc` is `true`, returns an Arrow IPC stream (using the cached output schema);
+        when `false`, returns the 1-row output encoded in the same compact binary wire format.
         """
     def commit(self) -> bytes:
         """Seal and align all registered entities at the latest pending timestamp,

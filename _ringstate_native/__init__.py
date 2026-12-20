@@ -6,6 +6,9 @@ from dataclasses import field as _boltffi_field
 
 
 
+from enum import IntEnum
+
+
 
 
 
@@ -383,11 +386,11 @@ def _boltffi_read_wire(data: bytes, decode):
 
 
 
-def _boltffi_read_1497d20162db7713(data: bytes):
+def _boltffi_read_34a7cde8603a4160(data: bytes):
     return _boltffi_read_wire(data, lambda reader: FfiError._boltffi_from_reader(reader))
 
 
-_native._register_wire_codec("read_1497d20162db7713", _boltffi_read_1497d20162db7713)
+_native._register_wire_codec("read_34a7cde8603a4160", _boltffi_read_34a7cde8603a4160)
 
 
 def _boltffi_read_0de21504f16dc720(data: bytes):
@@ -404,39 +407,46 @@ def _boltffi_read_89cd31291d2aefa4(data: bytes):
 _native._register_wire_codec("read_89cd31291d2aefa4", _boltffi_read_89cd31291d2aefa4)
 
 
-def _boltffi_read_cd4d7a681a037659(data: bytes):
+def _boltffi_read_70f5ddb87c23ab66(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: RowLayout._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_70f5ddb87c23ab66", _boltffi_read_70f5ddb87c23ab66)
+
+
+def _boltffi_read_ed32d691c910252e(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspDiagnostic._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_ed32d691c910252e", _boltffi_read_ed32d691c910252e)
+
+
+def _boltffi_read_cd4d7a681a037659(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspCompletionItem._boltffi_from_reader(reader)))
 
 
 _native._register_wire_codec("read_cd4d7a681a037659", _boltffi_read_cd4d7a681a037659)
 
 
-def _boltffi_read_2d52ce5fc3cdb9c8(data: bytes):
-    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspCompletionItem._boltffi_from_reader(reader)))
-
-
-_native._register_wire_codec("read_2d52ce5fc3cdb9c8", _boltffi_read_2d52ce5fc3cdb9c8)
-
-
-def _boltffi_read_b0eb35c9288f2488(data: bytes):
+def _boltffi_read_50e5e1d17ec4e119(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspHover._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_b0eb35c9288f2488", _boltffi_read_b0eb35c9288f2488)
+_native._register_wire_codec("read_50e5e1d17ec4e119", _boltffi_read_50e5e1d17ec4e119)
 
 
-def _boltffi_read_8d2d829a1f45e1bf(data: bytes):
+def _boltffi_read_ad3d7e811ca4ac0c(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspOperatorDoc._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_8d2d829a1f45e1bf", _boltffi_read_8d2d829a1f45e1bf)
+_native._register_wire_codec("read_ad3d7e811ca4ac0c", _boltffi_read_ad3d7e811ca4ac0c)
 
 
-def _boltffi_read_90db39e22b305a3b(data: bytes):
+def _boltffi_read_310085a7cfb83244(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspSignatureHelp._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_90db39e22b305a3b", _boltffi_read_90db39e22b305a3b)
+_native._register_wire_codec("read_310085a7cfb83244", _boltffi_read_310085a7cfb83244)
 
 
 
@@ -461,6 +471,264 @@ def _boltffi_write_6864fe2eb04c3198(ipc_bytes) -> bytes:
 _native._register_wire_codec("write_6864fe2eb04c3198", _boltffi_write_6864fe2eb04c3198)
 
 
+def _boltffi_write_4184e9807b62824a(row_bytes) -> bytes:
+    return _boltffi_wire_bytes(row_bytes)
+
+
+_native._register_wire_codec("write_4184e9807b62824a", _boltffi_write_4184e9807b62824a)
+
+
+
+class FfiConstValue:
+    """Externally supplied compile-time constant value across the FFI boundary."""
+    __slots__ = ()
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "FfiConstValue":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "FfiConstValue":
+        tag = reader.u32()
+        if tag == 0:
+            return FfiConstValueInt._boltffi_from_reader_payload(reader)
+        if tag == 1:
+            return FfiConstValueUInt._boltffi_from_reader_payload(reader)
+        if tag == 2:
+            return FfiConstValueFloat._boltffi_from_reader_payload(reader)
+        if tag == 3:
+            return FfiConstValueBool._boltffi_from_reader_payload(reader)
+        if tag == 4:
+            return FfiConstValueString._boltffi_from_reader_payload(reader)
+        if tag == 5:
+            return FfiConstValueDecimal._boltffi_from_reader_payload(reader)
+        if tag == 6:
+            return FfiConstValueDate._boltffi_from_reader_payload(reader)
+        if tag == 7:
+            return FfiConstValueTime._boltffi_from_reader_payload(reader)
+        if tag == 8:
+            return FfiConstValueIntList._boltffi_from_reader_payload(reader)
+        if tag == 9:
+            return FfiConstValueFloatList._boltffi_from_reader_payload(reader)
+        if tag == 10:
+            return FfiConstValueStringList._boltffi_from_reader_payload(reader)
+        raise ValueError("invalid FfiConstValue tag")
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueInt(FfiConstValue):
+    field_0: int
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(0) + b"".join((
+            _boltffi_wire_i64(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueInt":
+        return cls(
+            field_0=reader.i64(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueUInt(FfiConstValue):
+    field_0: int
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(1) + b"".join((
+            _boltffi_wire_u64(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueUInt":
+        return cls(
+            field_0=reader.u64(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueFloat(FfiConstValue):
+    field_0: float
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(2) + b"".join((
+            _boltffi_wire_f64(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueFloat":
+        return cls(
+            field_0=reader.f64(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueBool(FfiConstValue):
+    field_0: bool
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(3) + b"".join((
+            _boltffi_wire_bool(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueBool":
+        return cls(
+            field_0=reader.bool(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueString(FfiConstValue):
+    field_0: str
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(4) + b"".join((
+            _boltffi_wire_string(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueString":
+        return cls(
+            field_0=reader.string(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueDecimal(FfiConstValue):
+    field_0: str
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(5) + b"".join((
+            _boltffi_wire_string(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueDecimal":
+        return cls(
+            field_0=reader.string(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueDate(FfiConstValue):
+    field_0: int
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(6) + b"".join((
+            _boltffi_wire_i32(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueDate":
+        return cls(
+            field_0=reader.i32(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueTime(FfiConstValue):
+    field_0: int
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(7) + b"".join((
+            _boltffi_wire_i64(self.field_0),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueTime":
+        return cls(
+            field_0=reader.i64(),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueIntList(FfiConstValue):
+    field_0: list[int]
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(8) + b"".join((
+            _boltffi_wire_sequence(self.field_0, len(self.field_0), lambda __boltffi_value_0: _boltffi_wire_i64(__boltffi_value_0)),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueIntList":
+        return cls(
+            field_0=reader.sequence(lambda: reader.i64()),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueFloatList(FfiConstValue):
+    field_0: list[float]
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(9) + b"".join((
+            _boltffi_wire_sequence(self.field_0, len(self.field_0), lambda __boltffi_value_0: _boltffi_wire_f64(__boltffi_value_0)),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueFloatList":
+        return cls(
+            field_0=reader.sequence(lambda: reader.f64()),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstValueStringList(FfiConstValue):
+    field_0: list[str]
+
+    def _boltffi_wire(self) -> bytes:
+        return _boltffi_wire_u32(10) + b"".join((
+            _boltffi_wire_sequence(self.field_0, len(self.field_0), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+        ))
+
+    @classmethod
+    def _boltffi_from_reader_payload(cls, reader: "_BoltFfiWireReader") -> "FfiConstValueStringList":
+        return cls(
+            field_0=reader.sequence(lambda: reader.string()),
+        )
+
+
+
+_native._register_ffi_const_value(FfiConstValue)
+
+
+
+class RowFieldKind(IntEnum):
+    """Fixed-width or UTF-8 field kind in the frozen-schema single-row wire codec."""
+    BOOL = 0
+    INT8 = 1
+    INT16 = 2
+    INT32 = 3
+    INT64 = 4
+    U_INT8 = 5
+    U_INT16 = 6
+    U_INT32 = 7
+    U_INT64 = 8
+    FLOAT32 = 9
+    FLOAT64 = 10
+    DATE = 11
+    TIME = 12
+    DATETIME_MS = 13
+    DATETIME_US = 14
+    DATETIME_NS = 15
+    DURATION_MS = 16
+    DURATION_US = 17
+    DURATION_NS = 18
+    STRING = 19
+    CATEGORICAL = 20
+
+_native._register_row_field_kind(RowFieldKind)
+
+
 
 
 @dataclass(frozen=True, slots=True)
@@ -469,12 +737,14 @@ class CompileOptions:
     fast_math: bool
     opt_iter_limit: int | None
     opt_node_limit: int | None
+    consts: list[FfiConstEntry]
 
     def _boltffi_wire(self) -> bytes:
         return b"".join((
             _boltffi_wire_bool(self.fast_math),
             _boltffi_wire_optional(self.opt_iter_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
             _boltffi_wire_optional(self.opt_node_limit, lambda __boltffi_value_0: _boltffi_wire_u32(__boltffi_value_0)),
+            _boltffi_wire_sequence(self.consts, len(self.consts), lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()),
         ))
 
     @classmethod
@@ -493,10 +763,45 @@ class CompileOptions:
             fast_math=reader.bool(),
             opt_iter_limit=reader.optional(lambda: reader.u32()),
             opt_node_limit=reader.optional(lambda: reader.u32()),
+            consts=reader.sequence(lambda: FfiConstEntry._boltffi_from_reader(reader)),
         )
 
 
 _native._register_compile_options(CompileOptions)
+
+
+
+@dataclass(frozen=True, slots=True)
+class FfiConstEntry:
+    """Named compile-time constant entry passed in [`CompileOptions::consts`]."""
+    name: str
+    value: FfiConstValue
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.name),
+            self.value._boltffi_wire(),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "FfiConstEntry":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "FfiConstEntry":
+        return cls(
+            name=reader.string(),
+            value=FfiConstValue._boltffi_from_reader(reader),
+        )
+
+
+_native._register_ffi_const_entry(FfiConstEntry)
 
 
 
@@ -801,6 +1106,83 @@ _native._register_lsp_signature_help(LspSignatureHelp)
 
 
 
+@dataclass(frozen=True, slots=True)
+class RowFieldSpec:
+    """Single field descriptor in [`RowLayout`]."""
+    name: str
+    kind: RowFieldKind
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_string(self.name),
+            _boltffi_wire_i32(_boltffi_enum_value(self.kind, RowFieldKind, "RowFieldKind")),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "RowFieldSpec":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "RowFieldSpec":
+        return cls(
+            name=reader.string(),
+            kind=RowFieldKind(reader.i32()),
+        )
+
+
+_native._register_row_field_spec(RowFieldSpec)
+
+
+
+@dataclass(frozen=True, slots=True)
+class RowLayout:
+    """Authoritative frozen-schema single-row wire layout exported by [`crate::LiveEngine`]."""
+    layout_id: int
+    entity_idx: int
+    time_idx: int
+    input_fields: list[RowFieldSpec]
+    output_fields: list[RowFieldSpec]
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_u32(self.layout_id),
+            _boltffi_wire_u32(self.entity_idx),
+            _boltffi_wire_u32(self.time_idx),
+            _boltffi_wire_sequence(self.input_fields, len(self.input_fields), lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()),
+            _boltffi_wire_sequence(self.output_fields, len(self.output_fields), lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "RowLayout":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "RowLayout":
+        return cls(
+            layout_id=reader.u32(),
+            entity_idx=reader.u32(),
+            time_idx=reader.u32(),
+            input_fields=reader.sequence(lambda: RowFieldSpec._boltffi_from_reader(reader)),
+            output_fields=reader.sequence(lambda: RowFieldSpec._boltffi_from_reader(reader)),
+        )
+
+
+_native._register_row_layout(RowLayout)
+
+
+
 
 class BatchEngine:
     """Native batch evaluation engine for full multi-entity time-series and cross-sectional tables."""
@@ -833,19 +1215,19 @@ class BatchEngine:
         """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
         into a [`BatchEngine`].
         """
-        return BatchEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+        return BatchEngine._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_batch_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def eval(self, ipc_bytes: bytes) -> bytes:
         """Evaluate the compiled plan over an Arrow IPC stream buffer in batch mode."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_eval(self, ipc_bytes))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_batch_engine_eval(self, ipc_bytes))
 
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_input_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_batch_engine_input_schema_ipc(self))
 
     def output_schema_ipc(self) -> bytes:
         """Output schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_batch_engine_output_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_batch_engine_output_schema_ipc(self))
 
     def entity_col(self) -> str:
         """Configured entity grouping column name."""
@@ -888,49 +1270,63 @@ class LiveEngine:
     @classmethod
     def build(cls, plan: Plan) -> "LiveEngine":
         """Instantiate a [`LiveEngine`] from a compiled [`Plan`]."""
-        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_build(plan)))
+        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_build(plan)))
 
     @classmethod
     def compile(cls, script: str, options: CompileOptions | None) -> "LiveEngine":
         """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
         into a [`LiveEngine`].
         """
-        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+        return LiveEngine._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def put(self, ipc_bytes: bytes) -> bytes:
         """Ingest a single-entity Arrow IPC update for real-time preview
         (cross-section output columns are filled with `null`).
         """
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_put(self, ipc_bytes))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_put(self, ipc_bytes))
+
+    def row_layout(self) -> RowLayout | None:
+        """Internal: export the frozen-schema single-row binary wire layout, or `None`
+        if the schema uses types that remain on the Arrow IPC path.
+        """
+        return _boltffi_read_wire(_native._boltffi_live_engine_row_layout(self), lambda reader: reader.optional(lambda: RowLayout._boltffi_from_reader(reader)))
+
+    def put_row_wire(self, row_bytes: bytes, return_ipc: bool) -> bytes:
+        """Internal: ingest a single-entity row encoded in the frozen-schema binary wire format.
+
+        When `return_ipc` is `true`, returns an Arrow IPC stream (using the cached output schema);
+        when `false`, returns the 1-row output encoded in the same compact binary wire format.
+        """
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_put_row_wire(self, row_bytes, return_ipc))
 
     def commit(self) -> bytes:
         """Seal and align all registered entities at the latest pending timestamp,
         null-padding missing entities, and run the full staged DAG including cross-section ops.
         """
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_commit(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_commit(self))
 
     def commit_at(self, ts: int) -> bytes:
         """Seal and align all registered entities at explicit timestamp `ts`."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_commit_at(self, ts))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_commit_at(self, ts))
 
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the live engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream.
 
         Returns an error without mutating state if there is uncommitted `put` data; call `commit` first.
         """
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_step(self, ipc_bytes))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_step(self, ipc_bytes))
 
     def num_entities(self) -> int:
         """Number of distinct entities currently tracked in the live engine."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_num_entities(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_num_entities(self))
 
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_input_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_input_schema_ipc(self))
 
     def output_schema_ipc(self) -> bytes:
         """Output schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_live_engine_output_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_output_schema_ipc(self))
 
     def entity_col(self) -> str:
         """Configured entity grouping column name."""
@@ -970,11 +1366,11 @@ class Plan:
 
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_plan_input_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_plan_input_schema_ipc(self))
 
     def output_schema_ipc(self) -> bytes:
         """Output schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_plan_output_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_plan_output_schema_ipc(self))
 
     def entity_col(self) -> str:
         """Configured entity grouping column name."""
@@ -1015,26 +1411,26 @@ class StreamEngine:
     @classmethod
     def build(cls, plan: Plan) -> "StreamEngine":
         """Instantiate a [`StreamEngine`] from a compiled [`Plan`]."""
-        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_build(plan)))
+        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_build(plan)))
 
     @classmethod
     def compile(cls, script: str, options: CompileOptions | None) -> "StreamEngine":
         """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
         into a [`StreamEngine`].
         """
-        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+        return StreamEngine._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 
     def step(self, ipc_bytes: bytes) -> bytes:
         """Advance the streaming engine by `1..K` full cross-section ticks encoded in an Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_step(self, ipc_bytes))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_step(self, ipc_bytes))
 
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_input_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_input_schema_ipc(self))
 
     def output_schema_ipc(self) -> bytes:
         """Output schema serialized as a 0-row Arrow IPC stream."""
-        return _boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native._boltffi_stream_engine_output_schema_ipc(self))
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_output_schema_ipc(self))
 
     def entity_col(self) -> str:
         """Configured entity grouping column name."""
@@ -1058,7 +1454,7 @@ def compile(script: str, options: CompileOptions | None) -> Plan:
     """Compile a RingState script (declaring `schema { ... }`, `key entity`, and `key time`)
     into a reusable [`Plan`].
     """
-    return Plan._from_handle(_boltffi_call(_boltffi_read_1497d20162db7713, lambda: _native.compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
+    return Plan._from_handle(_boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native.compile(script, _boltffi_wire_optional(options, lambda __boltffi_value_0: __boltffi_value_0._boltffi_wire()))))
 def lsp_analyze(script: str) -> list[LspDiagnostic]:
     """Analyze a RingState DSL script (declaring `schema { ... }`, `key entity`, and `key time`)
     and return all diagnostics.
@@ -1079,13 +1475,14 @@ def lsp_signature_help(script: str, byte_offset: int) -> LspSignatureHelp | None
 
 MODULE_NAME = "_ringstate_native"
 PACKAGE_NAME = "ringstate_ffi"
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "0.1.3"
 
 __all__ = [
     "MODULE_NAME",
     "PACKAGE_NAME",
     "PACKAGE_VERSION",
     "CompileOptions",
+    "FfiConstEntry",
     "FfiError",
     "FfiErrorException",
     "LspCompletionItem",
@@ -1094,6 +1491,21 @@ __all__ = [
     "LspOperatorDoc",
     "LspParamInfo",
     "LspSignatureHelp",
+    "RowFieldSpec",
+    "RowLayout",
+    "FfiConstValue",
+    "FfiConstValueInt",
+    "FfiConstValueUInt",
+    "FfiConstValueFloat",
+    "FfiConstValueBool",
+    "FfiConstValueString",
+    "FfiConstValueDecimal",
+    "FfiConstValueDate",
+    "FfiConstValueTime",
+    "FfiConstValueIntList",
+    "FfiConstValueFloatList",
+    "FfiConstValueStringList",
+    "RowFieldKind",
     "BatchEngine",
     "LiveEngine",
     "Plan",
