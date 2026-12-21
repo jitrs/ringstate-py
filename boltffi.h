@@ -194,6 +194,7 @@ FfiBuf_u8 boltffi_method_class_13ringstate_ffi4Plan17output_schema_ipc(uint64_t 
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi4Plan10entity_col(uint64_t receiver);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi4Plan8time_col(uint64_t receiver);
 bool boltffi_method_class_13ringstate_ffi4Plan12is_streaming(uint64_t receiver);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi4Plan11verify_lean(uint64_t receiver, FfiBuf_u8 *return_out);
 void boltffi_release_class_13ringstate_ffi12StreamEngine(uint64_t handle);
 FfiBuf_u8 boltffi_init_class_13ringstate_ffi12StreamEngine5build(uint64_t plan, uint64_t *return_out);
 FfiBuf_u8 boltffi_init_class_13ringstate_ffi12StreamEngine7compile(const uint8_t *script_ptr, uintptr_t script_len, const uint8_t *options_ptr, uintptr_t options_len, uint64_t *return_out);

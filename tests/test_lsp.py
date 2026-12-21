@@ -20,27 +20,27 @@ def test_list_operators_and_programmatic_lsp() -> None:
     ops = lsp.list_operators()
     assert len(ops) >= 90
     names = {op.name for op in ops}
-    assert {"MEAN", "RANK", "OPT_PRICE", "DT_YEAR", "OLS_RESID"}.issubset(names)
-    mad_op = next(op for op in ops if op.name == "MAD")
+    assert {"rolling_mean", "mean", "rank", "opt_price", "dt_year", "ols_resid"}.issubset(names)
+    mad_op = next(op for op in ops if op.name == "mad_winsorize")
     assert [p.label.split(":", 1)[0] for p in mad_op.parameters] == ["x", "n", "k"]
 
     # Multi-error schema-optional analysis with typo hint + OfflineOnly info
     script = (
         'key entity = "symbol"\n'
         'key time = "timestamp"\n'
-        'export a = MAEN($close, 5).over("symbol")\n'
-        "export b = MEAN($close, 5)\n"
-        'export lead = LAG($close, -1).over("symbol")\n'
+        'export a = rolling_maen($close, 5).over("symbol")\n'
+        "export b = rolling_mean($close, 5)\n"
+        'export lead = lag($close, -1).over("symbol")\n'
     )
     diags = lsp.analyze(script)
     codes = {d.code for d in diags}
     assert {"E203", "E202", "E501"}.issubset(codes)
     typo = next(d for d in diags if d.code == "E203")
-    assert typo.hint == "did you mean 'MEAN'?"
+    assert typo.hint == "did you mean 'rolling_mean'?"
     offline = next(d for d in diags if d.code == "E501")
     assert offline.severity == 3  # Information
 
-    # Completion with in-script schema (`$`) and without schema (`.`)
+    # Completion with in-script schema (`$`), function prefix, and `.over`
     comp_script = (
         "schema {\n"
         "    timestamp: Int64\n"
@@ -52,16 +52,18 @@ def test_list_operators_and_programmatic_lsp() -> None:
     col_items = lsp.complete(comp_script, len(comp_script.encode("utf-8")))
     assert [it.label for it in col_items] == ["$close"]
 
-    method_items = lsp.complete("export x = $close.rolling_m", 27)
-    assert any(it.label == "rolling_mean" for it in method_items)
+    fn_items = lsp.complete("export x = rolling_m", 20)
+    assert any(it.label == "rolling_mean" for it in fn_items)
+    over_items = lsp.complete("export x = rolling_mean($close, 5).ov", 37)
+    assert [it.label for it in over_items] == ["over"]
 
     # Hover & Signature Help
-    s_opt = "export p = OPT_PRICE(true, $s, $k, $t, $r, $q, $v)"
+    s_opt = "export p = opt_price(true, $s, $k, $t, $r, $q, $v)"
     h = lsp.hover(s_opt, 13)
-    assert h is not None and "OPT_PRICE" in h.contents_markdown
+    assert h is not None and "opt_price" in h.contents_markdown
     sig = lsp.signature_help(s_opt, s_opt.index("$t"))
     assert sig is not None
-    assert sig.label.startswith("OPT_PRICE(")
+    assert sig.label.startswith("opt_price(")
     assert sig.active_parameter == 3
 
 
@@ -83,7 +85,7 @@ def test_stdio_jsonrpc_lsp_roundtrip() -> None:
                             "uri": "file:///test.txt",
                             "languageId": "plaintext",
                             "version": 1,
-                            "text": 'export a = MAEN($close, 5).over("symbol")\n',
+                            "text": 'export a = rolling_maen($close, 5).over("symbol")\n',
                         }
                     },
                 }
@@ -95,7 +97,7 @@ def test_stdio_jsonrpc_lsp_roundtrip() -> None:
                     "method": "textDocument/hover",
                     "params": {
                         "textDocument": {"uri": "file:///test.txt"},
-                        "position": {"line": 0, "character": 28},
+                        "position": {"line": 0, "character": 36},
                     },
                 }
             ),
@@ -148,7 +150,7 @@ def test_in_script_schema_lsp() -> None:
         "}\n"
         'key entity = "symbol"\n'
         'key time = "timestamp"\n'
-        'export ma2 = MEAN($close, 2).over("symbol")\n'
+        'export ma2 = rolling_mean($close, 2).over("symbol")\n'
     )
     assert lsp.analyze(valid_script) == []
 
@@ -197,7 +199,7 @@ def test_stdio_lsp_framing_recovery_and_utf8_crlf() -> None:
                             "uri": "file:///utf8.txt",
                             "languageId": "plaintext",
                             "version": 1,
-                            "text": '# 中文\r\nexport a = MAEN($close, 5).over("symbol")\r\n',
+                            "text": '# 中文\r\nexport a = rolling_maen($close, 5).over("symbol")\r\n',
                         }
                     },
                 }

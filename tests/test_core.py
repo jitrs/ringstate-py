@@ -32,8 +32,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-export ma2 = MEAN($close, 2).over("symbol")
-export cs_rank = RANK(ma2).over("timestamp")
+export ma2 = rolling_mean($close, 2).over("symbol")
+export cs_rank = rank(ma2).over("timestamp")
 """
 
 DOMAIN_SCRIPT = """
@@ -48,16 +48,16 @@ key entity = "symbol"
 key time = "timestamp"
 
 const W = 4
-let ret1 = PCT_CHANGE($close, 1).over("symbol")
-export ma_w = MEAN($close, W).over("symbol")
-export std_w = STD($close, W).over("symbol")
-export ema_w = EMA($close, W).over("symbol")
-export beta_hl = BETA($high, $low, W).over("symbol")
-export r2_hl = RSQUARE_XY($high, $low, W).over("symbol")
-export cs_mean = MEAN(ma_w).over("timestamp")
-export cs_rank = RANK(ma_w).over("timestamp")
+let ret1 = pct_change($close, 1).over("symbol")
+export ma_w = rolling_mean($close, W).over("symbol")
+export std_w = rolling_std($close, W).over("symbol")
+export ema_w = ewm_mean($close, span=W).over("symbol")
+export beta_hl = rolling_beta($high, $low, W).over("symbol")
+export r2_hl = rolling_rsquare_xy($high, $low, W).over("symbol")
+export cs_mean = mean(ma_w).over("timestamp")
+export cs_rank = rank(ma_w).over("timestamp")
 for k in [2, 3] {
-    export lag_{k} = LAG($close, k).over("symbol")
+    export lag_{k} = lag($close, k).over("symbol")
 }
 """
 
@@ -76,9 +76,9 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-export price = OPT_PRICE($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
-export delta = OPT_DELTA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
-export gamma = OPT_GAMMA($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export price = opt_price($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export delta = opt_delta($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
+export gamma = opt_gamma($is_call, $spot, $strike, $tau, $rate, $div_yield, $vol, model="bsm")
 """
 
 
@@ -284,7 +284,7 @@ schema {
 """
     # E202: missing explicit .over(...)
     with pytest.raises(rs.RingStateError, match="E202"):
-        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport x = MEAN($close, 3)')
+        rs.compile(base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport x = rolling_mean($close, 3)')
 
     # E204: unsupported List type in schema block
     bad_schema_script = """
@@ -302,7 +302,7 @@ export x = $items
 
     # E205: missing key config
     with pytest.raises(rs.RingStateError, match="E205"):
-        rs.compile(base_schema + 'export x = MEAN($close, 2).over("symbol")')
+        rs.compile(base_schema + 'export x = rolling_mean($close, 2).over("symbol")')
 
     # E301: unknown variable
     with pytest.raises(rs.RingStateError, match="E301"):
@@ -310,7 +310,7 @@ export x = $items
 
     # OfflineOnly plan (lead / lookahead shift) rejected by StreamEngine & LiveEngine
     offline_plan = rs.compile(
-        base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport lead = LAG($close, -1).over("symbol")'
+        base_schema + 'key entity = "symbol"\nkey time = "timestamp"\nexport lead = lag($close, -1).over("symbol")'
     )
     assert offline_plan.is_streaming is False
     with pytest.raises(rs.RingStateError, match="offline"):
@@ -329,8 +329,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-export ma2 = MEAN($close, 2, min_samples=1).over("symbol")
-export cs_rank = RANK(ma2).over("timestamp")
+export ma2 = rolling_mean($close, 2, min_samples=1).over("symbol")
+export cs_rank = rank(ma2).over("timestamp")
 """
     plan = rs.compile(inline_script)
     assert plan.entity_col == "symbol"
@@ -389,13 +389,13 @@ const WINDOWS: List[Int64]
 const SECTORS: List[String]
 
 for w in WINDOWS {
-    export ma_{w} = MEAN($close, w).over("symbol") * ALPHA
+    export ma_{w} = rolling_mean($close, w).over("symbol") * ALPHA
 }
-export in_pool = IS_IN($sector, SECTORS)
+export in_pool = is_in($sector, SECTORS)
 export net_fee = $fee + FEE_RATE
 export after_cutoff = $trade_date >= CUTOFF
 export after_open = $trade_time >= OPEN_TIME
-export selected = if(USE_EMA, EMA($close, W).over("symbol"), MEAN($close, W).over("symbol"))
+export selected = if(USE_EMA, ewm_mean($close, span=W).over("symbol"), rolling_mean($close, W).over("symbol"))
 """
     consts = {
         "W": 2,
@@ -456,5 +456,56 @@ export selected = if(USE_EMA, EMA($close, W).over("symbol"), MEAN($close, W).ove
     bad_consts: object = {1: 2}
     with pytest.raises(TypeError, match="key must be str"):
         rs.compile(script, consts=bad_consts)  # ty: ignore[invalid-argument-type]
+
+
+def test_plan_verify_lean_streaming_with_consts_and_offline() -> None:
+    streaming_script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+const W: Int64
+const SCALE: Float64
+
+export ma = rolling_mean($close, W).over("symbol") * SCALE
+export rk = rank(ma).over("timestamp")
+"""
+    streaming_plan = rs.compile(streaming_script, consts={"W": 3, "SCALE": 2.0})
+    assert streaming_plan.is_streaming is True
+    cert = streaming_plan.verify_lean()
+    assert isinstance(cert, rs.LeanVerification)
+    assert cert.type_checked is True
+    assert cert.is_causal is True
+    assert cert.checked_decls > 0
+    assert cert.verified_outputs == ["ma", "rk"]
+    assert cert.non_causal_nodes == []
+    assert "nanoda_lib" in cert.kernel_version
+
+    offline_script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+export fut = lag($close, -1).over("symbol")
+"""
+    offline_plan = rs.compile(offline_script)
+    assert offline_plan.is_streaming is False
+    offline_cert = offline_plan.verify_lean()
+    assert isinstance(offline_cert, rs.LeanVerification)
+    assert offline_cert.type_checked is True
+    assert offline_cert.is_causal is False
+    assert offline_cert.checked_decls > 0
+    assert offline_cert.verified_outputs == ["fut"]
+    assert len(offline_cert.non_causal_nodes) > 0
+    assert "nanoda_lib" in offline_cert.kernel_version
+
 
 

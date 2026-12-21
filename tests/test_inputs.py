@@ -26,8 +26,8 @@ schema {
 key entity = "symbol"
 key time = "timestamp"
 
-export ma2 = MEAN($close, 2).over("symbol")
-export cs_rank = RANK(ma2).over("timestamp")
+export ma2 = rolling_mean($close, 2).over("symbol")
+export cs_rank = rank(ma2).over("timestamp")
 """
 
 SCHEMA = pa.schema(
@@ -473,7 +473,7 @@ schema {
 }
 key entity = "symbol"
 key time = "ts"
-export ma2 = MEAN($close, 2).over("symbol")
+export ma2 = rolling_mean($close, 2).over("symbol")
 """
     ts_plan = rs.compile(ts_script)
     ts_eng = rs.LiveEngine.build(ts_plan)
@@ -515,7 +515,7 @@ schema {
 }
 key entity = "symbol"
 key time = "ts"
-export ma2 = MEAN($close, 2).over("symbol")
+export ma2 = rolling_mean($close, 2).over("symbol")
 """
     utc_table = pa.table(
         {
@@ -562,28 +562,28 @@ schema {
     f_null: Float64
     d: Date
     t: Time
-    dt_us: Datetime(us)
-    du_ms: Duration(ms)
+    dt_us: Datetime("us")
+    du_ms: Duration("ms")
     cat: Categorical
     s: String
 }
 key entity = "sym"
 key time = "ts"
-export ob = pl.col("b")
-export oi8 = pl.col("i8")
-export oi32 = pl.col("i32")
-export ou64 = pl.col("u64")
-export of32 = pl.col("f32")
-export of64 = pl.col("f64")
-export onan = pl.col("f_nan")
-export onz = pl.col("f_nz")
-export onull = pl.col("f_null")
-export od = pl.col("d")
-export ot = pl.col("t")
-export odt = pl.col("dt_us")
-export odu = pl.col("du_ms")
-export ocat = pl.col("cat")
-export os = pl.col("s")
+export ob = $b
+export oi8 = $i8
+export oi32 = $i32
+export ou64 = $u64
+export of32 = $f32
+export of64 = $f64
+export onan = $f_nan
+export onz = $f_nz
+export onull = $f_null
+export od = $d
+export ot = $t
+export odt = $dt_us
+export odu = $du_ms
+export ocat = $cat
+export os = $s
 """
     plan = rs.compile(all_types_script)
     row_dict = {
@@ -652,16 +652,16 @@ def test_live_put_tightened_scalar_validation_fast_and_fallback() -> None:
 schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool }
 key entity = "symbol"
 key time = "timestamp"
-export o = pl.col("close") + pl.col("qty").cast(pl.Float64)
-export f = pl.col("flag")
+export o = $close + cast($qty, Float64)
+export f = $flag
 """
     fallback_script = """
 schema { symbol: String, timestamp: Int64, close: Float64, qty: Int32, flag: Bool, px: Decimal(18, 4) }
 key entity = "symbol"
 key time = "timestamp"
-export o = pl.col("close") + pl.col("qty").cast(pl.Float64)
-export f = pl.col("flag")
-export p = pl.col("px")
+export o = $close + cast($qty, Float64)
+export f = $flag
+export p = $px
 """
     fast_plan = rs.compile(fast_script)
     fallback_plan = rs.compile(fallback_script)
@@ -694,13 +694,13 @@ export p = pl.col("px")
         pass
 
     edge_script = """
-schema { sym: String, ts: Int64, f32: Float32, dt_ms: Datetime(ms), s: String, cat: Categorical }
+schema { sym: String, ts: Int64, f32: Float32, dt_ms: Datetime("ms"), s: String, cat: Categorical }
 key entity = "sym"
 key time = "ts"
-export of32 = pl.col("f32")
-export odt = pl.col("dt_ms")
-export os = pl.col("s")
-export ocat = pl.col("cat")
+export of32 = $f32
+export odt = $dt_ms
+export os = $s
+export ocat = $cat
 """
     edge_plan = rs.compile(edge_script)
     edge_ok = {
@@ -730,7 +730,7 @@ export ocat = pl.col("cat")
         nanosecond = 7
 
     ns_plan = rs.compile(
-        'schema { sym: String, ts: Int64, dt_ns: Datetime(ns) }\nkey entity = "sym"\nkey time = "ts"\nexport o = pl.col("dt_ns")\n'
+        'schema { sym: String, ts: Int64, dt_ns: Datetime("ns") }\nkey entity = "sym"\nkey time = "ts"\nexport o = $dt_ns\n'
     )
     ns_out = rs.LiveEngine.build(ns_plan).put(
         {"sym": "A", "ts": 1, "dt_ns": _NsDatetime(1970, 1, 1, 0, 0, 0)}

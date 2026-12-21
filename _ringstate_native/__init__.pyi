@@ -48,6 +48,18 @@ class FfiErrorException(RuntimeError):
 
 
 @dataclass(frozen=True, slots=True)
+class FfiLeanVerification:
+    """Formal Lean 4 verification certificate returned by [`Plan::verify_lean`]."""
+    type_checked: bool
+    is_causal: bool
+    checked_decls: int
+    verified_outputs: list[str]
+    non_causal_nodes: list[str]
+    kernel_version: str
+
+
+
+@dataclass(frozen=True, slots=True)
 class LspCompletionItem:
     """Autocomplete suggestion returned by `lsp_complete`."""
     label: str
@@ -335,6 +347,10 @@ class Plan:
         """Configured timestamp column name."""
     def is_streaming(self) -> bool:
         """Whether this plan is admissible in [`StreamEngine`] and [`LiveEngine`]."""
+    def verify_lean(self) -> FfiLeanVerification:
+        """Formally verify this compiled plan (DAG acyclicity, strict typing, and PIT causality)
+        using the embedded pure-Rust Lean 4 kernel (`nanoda_lib`).
+        """
 
 
 

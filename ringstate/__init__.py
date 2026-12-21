@@ -24,6 +24,7 @@ _UNSET = object()
 
 __all__ = [
     "BatchEngine",
+    "LeanVerification",
     "LiveEngine",
     "Plan",
     "RingStateError",
@@ -437,6 +438,18 @@ class _EngineMixin(_MetadataMixin):
         return self._cached_input_schema
 
 
+@dataclasses.dataclass(frozen=True)
+class LeanVerification:
+    """Formal Lean 4 verification certificate for a compiled RingState plan."""
+
+    type_checked: bool
+    is_causal: bool
+    checked_decls: int
+    verified_outputs: list[str]
+    non_causal_nodes: list[str]
+    kernel_version: str
+
+
 class Plan(_MetadataMixin):
     """Compiled RingState execution plan backed by an immutable frozen DAG."""
 
@@ -448,6 +461,18 @@ class Plan(_MetadataMixin):
     @property
     def is_streaming(self) -> bool:
         return self._inner.is_streaming()
+
+    def verify_lean(self) -> LeanVerification:
+        """Formally verify this compiled plan using the embedded Lean 4 kernel."""
+        raw = self._inner.verify_lean()
+        return LeanVerification(
+            type_checked=raw.type_checked,
+            is_causal=raw.is_causal,
+            checked_decls=raw.checked_decls,
+            verified_outputs=list(raw.verified_outputs),
+            non_causal_nodes=list(raw.non_causal_nodes),
+            kernel_version=raw.kernel_version,
+        )
 
 
 def compile(

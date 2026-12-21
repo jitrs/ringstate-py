@@ -407,46 +407,53 @@ def _boltffi_read_89cd31291d2aefa4(data: bytes):
 _native._register_wire_codec("read_89cd31291d2aefa4", _boltffi_read_89cd31291d2aefa4)
 
 
-def _boltffi_read_70f5ddb87c23ab66(data: bytes):
+def _boltffi_read_10f089c0d25967f7(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: RowLayout._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_70f5ddb87c23ab66", _boltffi_read_70f5ddb87c23ab66)
+_native._register_wire_codec("read_10f089c0d25967f7", _boltffi_read_10f089c0d25967f7)
+
+
+def _boltffi_read_d4a279f0b66ffdf1(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: FfiLeanVerification._boltffi_from_reader(reader))
+
+
+_native._register_wire_codec("read_d4a279f0b66ffdf1", _boltffi_read_d4a279f0b66ffdf1)
+
+
+def _boltffi_read_8d2d829a1f45e1bf(data: bytes):
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspDiagnostic._boltffi_from_reader(reader)))
+
+
+_native._register_wire_codec("read_8d2d829a1f45e1bf", _boltffi_read_8d2d829a1f45e1bf)
 
 
 def _boltffi_read_ed32d691c910252e(data: bytes):
-    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspDiagnostic._boltffi_from_reader(reader)))
+    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspCompletionItem._boltffi_from_reader(reader)))
 
 
 _native._register_wire_codec("read_ed32d691c910252e", _boltffi_read_ed32d691c910252e)
 
 
-def _boltffi_read_cd4d7a681a037659(data: bytes):
-    return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspCompletionItem._boltffi_from_reader(reader)))
-
-
-_native._register_wire_codec("read_cd4d7a681a037659", _boltffi_read_cd4d7a681a037659)
-
-
-def _boltffi_read_50e5e1d17ec4e119(data: bytes):
+def _boltffi_read_f0e08dd9d4fa9daa(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspHover._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_50e5e1d17ec4e119", _boltffi_read_50e5e1d17ec4e119)
+_native._register_wire_codec("read_f0e08dd9d4fa9daa", _boltffi_read_f0e08dd9d4fa9daa)
 
 
-def _boltffi_read_ad3d7e811ca4ac0c(data: bytes):
+def _boltffi_read_4d382a8972da689d(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.sequence(lambda: LspOperatorDoc._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_ad3d7e811ca4ac0c", _boltffi_read_ad3d7e811ca4ac0c)
+_native._register_wire_codec("read_4d382a8972da689d", _boltffi_read_4d382a8972da689d)
 
 
-def _boltffi_read_310085a7cfb83244(data: bytes):
+def _boltffi_read_d0fb31b025edeed5(data: bytes):
     return _boltffi_read_wire(data, lambda reader: reader.optional(lambda: LspSignatureHelp._boltffi_from_reader(reader)))
 
 
-_native._register_wire_codec("read_310085a7cfb83244", _boltffi_read_310085a7cfb83244)
+_native._register_wire_codec("read_d0fb31b025edeed5", _boltffi_read_d0fb31b025edeed5)
 
 
 
@@ -841,6 +848,52 @@ class FfiErrorException(RuntimeError):
     def __init__(self, error: FfiError) -> None:
         self.error = error
         super().__init__(error)
+
+
+
+@dataclass(frozen=True, slots=True)
+class FfiLeanVerification:
+    """Formal Lean 4 verification certificate returned by [`Plan::verify_lean`]."""
+    type_checked: bool
+    is_causal: bool
+    checked_decls: int
+    verified_outputs: list[str]
+    non_causal_nodes: list[str]
+    kernel_version: str
+
+    def _boltffi_wire(self) -> bytes:
+        return b"".join((
+            _boltffi_wire_bool(self.type_checked),
+            _boltffi_wire_bool(self.is_causal),
+            _boltffi_wire_u32(self.checked_decls),
+            _boltffi_wire_sequence(self.verified_outputs, len(self.verified_outputs), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+            _boltffi_wire_sequence(self.non_causal_nodes, len(self.non_causal_nodes), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
+            _boltffi_wire_string(self.kernel_version),
+        ))
+
+    @classmethod
+    def _boltffi_from_wire(cls, data: bytes) -> "FfiLeanVerification":
+        reader = _BoltFfiWireReader(data)
+        try:
+            value = cls._boltffi_from_reader(reader)
+        except struct.error as error:
+            raise ValueError("truncated BoltFFI wire bytes") from error
+        reader.finish()
+        return value
+
+    @classmethod
+    def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "FfiLeanVerification":
+        return cls(
+            type_checked=reader.bool(),
+            is_causal=reader.bool(),
+            checked_decls=reader.u32(),
+            verified_outputs=reader.sequence(lambda: reader.string()),
+            non_causal_nodes=reader.sequence(lambda: reader.string()),
+            kernel_version=reader.string(),
+        )
+
+
+_native._register_ffi_lean_verification(FfiLeanVerification)
 
 
 
@@ -1384,6 +1437,12 @@ class Plan:
         """Whether this plan is admissible in [`StreamEngine`] and [`LiveEngine`]."""
         return _native._boltffi_plan_is_streaming(self)
 
+    def verify_lean(self) -> FfiLeanVerification:
+        """Formally verify this compiled plan (DAG acyclicity, strict typing, and PIT causality)
+        using the embedded pure-Rust Lean 4 kernel (`nanoda_lib`).
+        """
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_plan_verify_lean(self))
+
 
 
 
@@ -1485,6 +1544,7 @@ __all__ = [
     "FfiConstEntry",
     "FfiError",
     "FfiErrorException",
+    "FfiLeanVerification",
     "LspCompletionItem",
     "LspDiagnostic",
     "LspHover",
