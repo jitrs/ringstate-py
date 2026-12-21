@@ -88,7 +88,7 @@ typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8tim
 static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8time_col_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan8time_col = NULL;
 typedef bool (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan12is_streaming = NULL;
-typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean_fn)(uint64_t, FfiBuf_u8 *);
+typedef FfiBuf_u8 (*boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean_fn)(uint64_t);
 static boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean_fn boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean = NULL;
 typedef void (*boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine_fn)(uint64_t);
 static boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine_fn boltffi_python_boltffi_release_class_13ringstate_ffi12StreamEngine = NULL;
@@ -1894,59 +1894,27 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
     uintptr_t wire_len = 0;
     boltffi_python_wire_writer writer = {0};
     int ok = 0;
-    PyObject *type_checked_value = NULL;
-    PyObject *is_causal_value = NULL;
-    PyObject *checked_decls_value = NULL;
-    PyObject *verified_outputs_value = NULL;
-    PyObject *non_causal_nodes_value = NULL;
-    PyObject *kernel_version_value = NULL;
+    PyObject *passed_value = NULL;
+    PyObject *issues_value = NULL;
     if (!boltffi_python_expect_type_instance(value, boltffi_python_ffi_lean_verification_type, "FfiLeanVerification")) {
         goto done;
     }
-    type_checked_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "type_checked");
-    if (type_checked_value == NULL) {
+    passed_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "passed");
+    if (passed_value == NULL) {
         goto done;
     }
-    is_causal_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "is_causal");
-    if (is_causal_value == NULL) {
-        goto done;
-    }
-    checked_decls_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "checked_decls");
-    if (checked_decls_value == NULL) {
-        goto done;
-    }
-    verified_outputs_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "verified_outputs");
-    if (verified_outputs_value == NULL) {
-        goto done;
-    }
-    non_causal_nodes_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "non_causal_nodes");
-    if (non_causal_nodes_value == NULL) {
-        goto done;
-    }
-    kernel_version_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "kernel_version");
-    if (kernel_version_value == NULL) {
+    issues_value = boltffi_python_get_record_field(value, "FfiLeanVerification", "issues");
+    if (issues_value == NULL) {
         goto done;
     }
     {
-        PyObject *field_value = type_checked_value;
+        PyObject *field_value = passed_value;
         if (!boltffi_python_wire_add(&wire_len, 1)) {
             goto done;
         }
     }
     {
-        PyObject *field_value = is_causal_value;
-        if (!boltffi_python_wire_add(&wire_len, 1)) {
-            goto done;
-        }
-    }
-    {
-        PyObject *field_value = checked_decls_value;
-        if (!boltffi_python_wire_add(&wire_len, 4)) {
-            goto done;
-        }
-    }
-    {
-        PyObject *field_value = verified_outputs_value;
+        PyObject *field_value = issues_value;
         PyObject *sequence = PySequence_Fast(field_value, "expected sequence");
         Py_ssize_t item_count = 0;
         Py_ssize_t index = 0;
@@ -1981,57 +1949,6 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
             }
         }
         Py_DECREF(sequence);
-    }
-    {
-        PyObject *field_value = non_causal_nodes_value;
-        PyObject *sequence = PySequence_Fast(field_value, "expected sequence");
-        Py_ssize_t item_count = 0;
-        Py_ssize_t index = 0;
-        if (sequence == NULL) {
-            goto done;
-        }
-        item_count = PySequence_Fast_GET_SIZE(sequence);
-        if (item_count > UINT32_MAX) {
-            Py_DECREF(sequence);
-            PyErr_SetString(PyExc_OverflowError, "sequence field is too large");
-            goto done;
-        }
-        if (!boltffi_python_wire_add(&wire_len, 4)) {
-            Py_DECREF(sequence);
-            goto done;
-        }
-        for (index = 0; index < item_count; index += 1) {
-            PyObject *item = PySequence_Fast_GET_ITEM(sequence, index);
-            Py_ssize_t utf8_len = 0;
-            if (PyUnicode_AsUTF8AndSize(item, &utf8_len) == NULL) {
-                Py_DECREF(sequence);
-                goto done;
-            }
-            if (utf8_len > UINT32_MAX) {
-                Py_DECREF(sequence);
-                PyErr_SetString(PyExc_OverflowError, "string item is too large");
-                goto done;
-            }
-            if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
-                Py_DECREF(sequence);
-                goto done;
-            }
-        }
-        Py_DECREF(sequence);
-    }
-    {
-        PyObject *field_value = kernel_version_value;
-        Py_ssize_t utf8_len = 0;
-        if (PyUnicode_AsUTF8AndSize(field_value, &utf8_len) == NULL) {
-            goto done;
-        }
-        if (utf8_len > UINT32_MAX) {
-            PyErr_SetString(PyExc_OverflowError, "string field is too large");
-            goto done;
-        }
-        if (!boltffi_python_wire_add(&wire_len, 4 + (uintptr_t)utf8_len)) {
-            goto done;
-        }
     }
     wire = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)wire_len);
     if (wire == NULL) {
@@ -2042,7 +1959,7 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
     writer.len = wire_len;
     writer.offset = 0;
     {
-        PyObject *field_value = type_checked_value;
+        PyObject *field_value = passed_value;
         bool parsed = 0;
         if (!boltffi_python_parse_bool(field_value, &parsed)) {
             goto done;
@@ -2052,27 +1969,7 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
         }
     }
     {
-        PyObject *field_value = is_causal_value;
-        bool parsed = 0;
-        if (!boltffi_python_parse_bool(field_value, &parsed)) {
-            goto done;
-        }
-        if (!boltffi_python_wire_writer_u8(&writer, parsed ? 1 : 0)) {
-            goto done;
-        }
-    }
-    {
-        PyObject *field_value = checked_decls_value;
-        uint32_t parsed = 0;
-        if (!boltffi_python_parse_u32(field_value, &parsed)) {
-            goto done;
-        }
-        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)parsed)) {
-            goto done;
-        }
-    }
-    {
-        PyObject *field_value = verified_outputs_value;
+        PyObject *field_value = issues_value;
         PyObject *sequence = PySequence_Fast(field_value, "expected sequence");
         Py_ssize_t item_count = 0;
         Py_ssize_t index = 0;
@@ -2107,57 +2004,6 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
             }
         }
         Py_DECREF(sequence);
-    }
-    {
-        PyObject *field_value = non_causal_nodes_value;
-        PyObject *sequence = PySequence_Fast(field_value, "expected sequence");
-        Py_ssize_t item_count = 0;
-        Py_ssize_t index = 0;
-        if (sequence == NULL) {
-            goto done;
-        }
-        item_count = PySequence_Fast_GET_SIZE(sequence);
-        if (item_count > UINT32_MAX) {
-            Py_DECREF(sequence);
-            PyErr_SetString(PyExc_OverflowError, "sequence too large to encode");
-            goto done;
-        }
-        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)item_count)) {
-            Py_DECREF(sequence);
-            goto done;
-        }
-        for (index = 0; index < item_count; index += 1) {
-            PyObject *item = PySequence_Fast_GET_ITEM(sequence, index);
-            Py_ssize_t utf8_len = 0;
-            const char *utf8 = PyUnicode_AsUTF8AndSize(item, &utf8_len);
-            if (utf8 == NULL) {
-                Py_DECREF(sequence);
-                goto done;
-            }
-            if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
-                Py_DECREF(sequence);
-                goto done;
-            }
-            if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
-                Py_DECREF(sequence);
-                goto done;
-            }
-        }
-        Py_DECREF(sequence);
-    }
-    {
-        PyObject *field_value = kernel_version_value;
-        Py_ssize_t utf8_len = 0;
-        const char *utf8 = PyUnicode_AsUTF8AndSize(field_value, &utf8_len);
-        if (utf8 == NULL) {
-            goto done;
-        }
-        if (!boltffi_python_wire_writer_u32(&writer, (uint32_t)utf8_len)) {
-            goto done;
-        }
-        if (!boltffi_python_wire_writer_write(&writer, (const uint8_t *)utf8, (uintptr_t)utf8_len)) {
-            goto done;
-        }
     }
     if (writer.offset != writer.len) {
         PyErr_SetString(PyExc_RuntimeError, "wire writer produced wrong byte count");
@@ -2170,18 +2016,14 @@ static int boltffi_python_wire_ffi_lean_verification(PyObject *value, PyObject *
     ok = 1;
 done:
     Py_XDECREF(wire);
-    Py_XDECREF(type_checked_value);
-    Py_XDECREF(is_causal_value);
-    Py_XDECREF(checked_decls_value);
-    Py_XDECREF(verified_outputs_value);
-    Py_XDECREF(non_causal_nodes_value);
-    Py_XDECREF(kernel_version_value);
+    Py_XDECREF(passed_value);
+    Py_XDECREF(issues_value);
     return ok;
 }
 
 static PyObject *boltffi_python_decode_owned_ffi_lean_verification_read(boltffi_python_wire_reader *reader) {
     PyObject *result = NULL;
-    PyObject *values[6] = {0};
+    PyObject *values[2] = {0};
     {
         bool decoded = 0;
         uint8_t byte = 0;
@@ -2199,48 +2041,20 @@ static PyObject *boltffi_python_decode_owned_ffi_lean_verification_read(boltffi_
         }
     }
     {
-        bool decoded = 0;
-        uint8_t byte = 0;
-        if (!boltffi_python_wire_reader_u8(reader, &byte)) {
+        uint32_t count = 0;
+        Py_ssize_t index = 0;
+        PyObject *item = NULL;
+        if (!boltffi_python_wire_reader_u32(reader, &count)) {
             goto done;
         }
-        if (byte > 1) {
-            PyErr_SetString(PyExc_ValueError, "invalid BoltFFI bool");
+        if (count > (uint32_t)PY_SSIZE_T_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "native sequence is too large");
             goto done;
         }
-        decoded = byte == 1;
-        values[1] = boltffi_python_box_bool(decoded);
+        values[1] = PyList_New((Py_ssize_t)count);
         if (values[1] == NULL) {
             goto done;
         }
-    }
-    {
-        uint32_t decoded = 0;
-        uint32_t bytes = 0;
-        if (!boltffi_python_wire_reader_u32(reader, &bytes)) {
-            goto done;
-        }
-        decoded = bytes;
-        values[2] = boltffi_python_box_u32(decoded);
-        if (values[2] == NULL) {
-            goto done;
-        }
-    }
-    {
-        uint32_t count = 0;
-        Py_ssize_t index = 0;
-        PyObject *item = NULL;
-        if (!boltffi_python_wire_reader_u32(reader, &count)) {
-            goto done;
-        }
-        if (count > (uint32_t)PY_SSIZE_T_MAX) {
-            PyErr_SetString(PyExc_OverflowError, "native sequence is too large");
-            goto done;
-        }
-        values[3] = PyList_New((Py_ssize_t)count);
-        if (values[3] == NULL) {
-            goto done;
-        }
         for (index = 0; index < (Py_ssize_t)count; index += 1) {
             uint32_t len = 0;
             const uint8_t *bytes = NULL;
@@ -2254,67 +2068,17 @@ static PyObject *boltffi_python_decode_owned_ffi_lean_verification_read(boltffi_
             if (item == NULL) {
                 goto done;
             }
-            PyList_SET_ITEM(values[3], index, item);
+            PyList_SET_ITEM(values[1], index, item);
             item = NULL;
-        }
-    }
-    {
-        uint32_t count = 0;
-        Py_ssize_t index = 0;
-        PyObject *item = NULL;
-        if (!boltffi_python_wire_reader_u32(reader, &count)) {
-            goto done;
-        }
-        if (count > (uint32_t)PY_SSIZE_T_MAX) {
-            PyErr_SetString(PyExc_OverflowError, "native sequence is too large");
-            goto done;
-        }
-        values[4] = PyList_New((Py_ssize_t)count);
-        if (values[4] == NULL) {
-            goto done;
-        }
-        for (index = 0; index < (Py_ssize_t)count; index += 1) {
-            uint32_t len = 0;
-            const uint8_t *bytes = NULL;
-            if (!boltffi_python_wire_reader_u32(reader, &len)) {
-                goto done;
-            }
-            if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
-                goto done;
-            }
-            item = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
-            if (item == NULL) {
-                goto done;
-            }
-            PyList_SET_ITEM(values[4], index, item);
-            item = NULL;
-        }
-    }
-    {
-        uint32_t len = 0;
-        const uint8_t *bytes = NULL;
-        if (!boltffi_python_wire_reader_u32(reader, &len)) {
-            goto done;
-        }
-        if (!boltffi_python_wire_reader_read(reader, len, &bytes)) {
-            goto done;
-        }
-        values[5] = PyUnicode_FromStringAndSize((const char *)bytes, (Py_ssize_t)len);
-        if (values[5] == NULL) {
-            goto done;
         }
     }
     if (!boltffi_python_expect_registered_type(boltffi_python_ffi_lean_verification_type, "FfiLeanVerification")) {
         goto done;
     }
-    result = PyObject_Vectorcall(boltffi_python_ffi_lean_verification_type, values, 6, NULL);
+    result = PyObject_Vectorcall(boltffi_python_ffi_lean_verification_type, values, 2, NULL);
 done:
     Py_XDECREF(values[0]);
     Py_XDECREF(values[1]);
-    Py_XDECREF(values[2]);
-    Py_XDECREF(values[3]);
-    Py_XDECREF(values[4]);
-    Py_XDECREF(values[5]);
     return result;
 }
 
@@ -4948,9 +4712,6 @@ done:
 
 static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstate_ffi4Plan11verify_lean(PyObject *self, PyObject *const *args, Py_ssize_t nargs) {
     uint64_t receiver = {0};
-    FfiBuf_u8 return_success;
-    FfiBuf_u8 return_error = {0};
-    PyObject *error = NULL;
     PyObject *result = NULL;
     (void)self;
     if (nargs != 1) {
@@ -4975,17 +4736,8 @@ static PyObject *boltffi_python_callable_wrapper_boltffi_method_class_13ringstat
         Py_DECREF(__boltffi_class_handle);
         if (!__boltffi_class_valid) goto done;
     }
-    return_error = boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean(receiver, &return_success);
-    if (return_error.len != 0) {
-        error = boltffi_python_decode_owned_raw_wire(return_error);
-        if (error != NULL) {
-            PyErr_SetObject(PyExc_RuntimeError, error);
-        }
-        goto done;
-    }
-    result = boltffi_python_decode_owned_ffi_lean_verification(return_success);
+    result = boltffi_python_decode_owned_ffi_lean_verification(boltffi_python_boltffi_method_class_13ringstate_ffi4Plan11verify_lean(receiver));
 done:
-    Py_XDECREF(error);
     return result;
 }
 

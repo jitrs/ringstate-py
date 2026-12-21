@@ -440,14 +440,10 @@ class _EngineMixin(_MetadataMixin):
 
 @dataclasses.dataclass(frozen=True)
 class LeanVerification:
-    """Formal Lean 4 verification certificate for a compiled RingState plan."""
+    """Formal Lean 4 verification result for a compiled RingState plan."""
 
-    type_checked: bool
-    is_causal: bool
-    checked_decls: int
-    verified_outputs: list[str]
-    non_causal_nodes: list[str]
-    kernel_version: str
+    passed: bool
+    issues: list[str]
 
 
 class Plan(_MetadataMixin):
@@ -466,12 +462,8 @@ class Plan(_MetadataMixin):
         """Formally verify this compiled plan using the embedded Lean 4 kernel."""
         raw = self._inner.verify_lean()
         return LeanVerification(
-            type_checked=raw.type_checked,
-            is_causal=raw.is_causal,
-            checked_decls=raw.checked_decls,
-            verified_outputs=list(raw.verified_outputs),
-            non_causal_nodes=list(raw.non_causal_nodes),
-            kernel_version=raw.kernel_version,
+            passed=raw.passed,
+            issues=list(raw.issues),
         )
 
 

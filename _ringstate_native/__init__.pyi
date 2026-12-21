@@ -49,13 +49,9 @@ class FfiErrorException(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class FfiLeanVerification:
-    """Formal Lean 4 verification certificate returned by [`Plan::verify_lean`]."""
-    type_checked: bool
-    is_causal: bool
-    checked_decls: int
-    verified_outputs: list[str]
-    non_causal_nodes: list[str]
-    kernel_version: str
+    """Formal Lean 4 verification result returned by [`Plan::verify_lean`]."""
+    passed: bool
+    issues: list[str]
 
 
 

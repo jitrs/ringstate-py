@@ -853,22 +853,14 @@ class FfiErrorException(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class FfiLeanVerification:
-    """Formal Lean 4 verification certificate returned by [`Plan::verify_lean`]."""
-    type_checked: bool
-    is_causal: bool
-    checked_decls: int
-    verified_outputs: list[str]
-    non_causal_nodes: list[str]
-    kernel_version: str
+    """Formal Lean 4 verification result returned by [`Plan::verify_lean`]."""
+    passed: bool
+    issues: list[str]
 
     def _boltffi_wire(self) -> bytes:
         return b"".join((
-            _boltffi_wire_bool(self.type_checked),
-            _boltffi_wire_bool(self.is_causal),
-            _boltffi_wire_u32(self.checked_decls),
-            _boltffi_wire_sequence(self.verified_outputs, len(self.verified_outputs), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
-            _boltffi_wire_sequence(self.non_causal_nodes, len(self.non_causal_nodes), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
-            _boltffi_wire_string(self.kernel_version),
+            _boltffi_wire_bool(self.passed),
+            _boltffi_wire_sequence(self.issues, len(self.issues), lambda __boltffi_value_0: _boltffi_wire_string(__boltffi_value_0)),
         ))
 
     @classmethod
@@ -884,12 +876,8 @@ class FfiLeanVerification:
     @classmethod
     def _boltffi_from_reader(cls, reader: "_BoltFfiWireReader") -> "FfiLeanVerification":
         return cls(
-            type_checked=reader.bool(),
-            is_causal=reader.bool(),
-            checked_decls=reader.u32(),
-            verified_outputs=reader.sequence(lambda: reader.string()),
-            non_causal_nodes=reader.sequence(lambda: reader.string()),
-            kernel_version=reader.string(),
+            passed=reader.bool(),
+            issues=reader.sequence(lambda: reader.string()),
         )
 
 
@@ -1441,7 +1429,7 @@ class Plan:
         """Formally verify this compiled plan (DAG acyclicity, strict typing, and PIT causality)
         using the embedded pure-Rust Lean 4 kernel (`nanoda_lib`).
         """
-        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_plan_verify_lean(self))
+        return _native._boltffi_plan_verify_lean(self)
 
 
 

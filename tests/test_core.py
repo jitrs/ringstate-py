@@ -476,14 +476,10 @@ export rk = rank(ma).over("timestamp")
 """
     streaming_plan = rs.compile(streaming_script, consts={"W": 3, "SCALE": 2.0})
     assert streaming_plan.is_streaming is True
-    cert = streaming_plan.verify_lean()
-    assert isinstance(cert, rs.LeanVerification)
-    assert cert.type_checked is True
-    assert cert.is_causal is True
-    assert cert.checked_decls > 0
-    assert cert.verified_outputs == ["ma", "rk"]
-    assert cert.non_causal_nodes == []
-    assert "nanoda_lib" in cert.kernel_version
+    res = streaming_plan.verify_lean()
+    assert isinstance(res, rs.LeanVerification)
+    assert res.passed is True
+    assert res.issues == []
 
     offline_script = """
 schema {
@@ -498,14 +494,10 @@ export fut = lag($close, -1).over("symbol")
 """
     offline_plan = rs.compile(offline_script)
     assert offline_plan.is_streaming is False
-    offline_cert = offline_plan.verify_lean()
-    assert isinstance(offline_cert, rs.LeanVerification)
-    assert offline_cert.type_checked is True
-    assert offline_cert.is_causal is False
-    assert offline_cert.checked_decls > 0
-    assert offline_cert.verified_outputs == ["fut"]
-    assert len(offline_cert.non_causal_nodes) > 0
-    assert "nanoda_lib" in offline_cert.kernel_version
+    offline_res = offline_plan.verify_lean()
+    assert isinstance(offline_res, rs.LeanVerification)
+    assert offline_res.passed is False
+    assert len(offline_res.issues) > 0
 
 
 
