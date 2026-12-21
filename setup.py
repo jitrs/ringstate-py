@@ -10,7 +10,7 @@ native_lib = "ringstate_ffi.dll" if sys.platform == "win32" else "libringstate_f
 
 setup(
     name="ringstate",
-    version="0.1.3",
+    version="0.1.5",
     python_requires=">=3.11",
     packages=["ringstate", "_ringstate_native"],
     package_data={

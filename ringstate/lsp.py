@@ -220,7 +220,7 @@ def _handle_message(
                             "triggerCharacters": ["(", ","],
                         },
                     },
-                    "serverInfo": {"name": "ringstate-lsp", "version": "0.1.3"},
+                    "serverInfo": {"name": "ringstate-lsp", "version": "0.1.5"},
                 },
             },
         )
