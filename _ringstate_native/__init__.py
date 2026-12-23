@@ -1522,7 +1522,7 @@ def lsp_signature_help(script: str, byte_offset: int) -> LspSignatureHelp | None
 
 MODULE_NAME = "_ringstate_native"
 PACKAGE_NAME = "ringstate_ffi"
-PACKAGE_VERSION = "0.1.3"
+PACKAGE_VERSION = "0.1.5"
 
 __all__ = [
     "MODULE_NAME",
