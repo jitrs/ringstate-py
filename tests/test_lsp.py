@@ -238,3 +238,95 @@ def test_stdio_lsp_framing_recovery_and_utf8_crlf() -> None:
     diag_notif = next(r for r in responses if r.get("method") == "textDocument/publishDiagnostics")
     e203 = next(d for d in diag_notif["params"]["diagnostics"] if d["code"] == "E203")
     assert e203["range"]["start"] == {"line": 1, "character": 11}
+
+
+def test_in_process_lsp_handlers_cover_full_protocol() -> None:
+    import io
+
+    out = io.BytesIO()
+    documents: dict[str, str] = {}
+    state = {"shutdown_requested": False}
+    uri = "file:///inproc.txt"
+
+    initial_src = (
+        'schema { symbol: String, ts: Int64, close: Float64 }\n'
+        'key entity = "symbol"\n'
+        'key time = "ts"\n'
+        'export a = rolling_mean($close, 5).over("symbol")\n'
+    )
+    changed_src = (
+        'schema { symbol: String, ts: Int64, close: Float64 }\n'
+        'key entity = "symbol"\n'
+        'key time = "ts"\n'
+        'export a = rolling_mean($close, 5)\n'
+    )
+
+    for msg in [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "method": "initialized", "params": {}},
+        {
+            "jsonrpc": "2.0",
+            "method": "textDocument/didOpen",
+            "params": {"textDocument": {"uri": uri, "text": initial_src}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "textDocument/hover",
+            "params": {"textDocument": {"uri": uri}, "position": {"line": 3, "character": 14}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "textDocument/completion",
+            "params": {"textDocument": {"uri": uri}, "position": {"line": 3, "character": 14}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "textDocument/signatureHelp",
+            "params": {"textDocument": {"uri": uri}, "position": {"line": 3, "character": 25}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "method": "textDocument/didChange",
+            "params": {
+                "textDocument": {"uri": uri},
+                "contentChanges": [{"text": changed_src}],
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "method": "textDocument/didClose",
+            "params": {"textDocument": {"uri": uri}},
+        },
+        {"jsonrpc": "2.0", "id": 5, "method": "ringstate/unknownMethod", "params": {}},
+        {"jsonrpc": "2.0", "id": 6, "method": "shutdown", "params": None},
+    ]:
+        lsp._handle_message(msg, out, documents, state)
+
+    raw = out.getvalue()
+    responses = []
+    idx = 0
+    while idx < len(raw):
+        sep = raw.index(b"\r\n\r\n", idx)
+        length = int(raw[idx:sep].decode("ascii").split(":", 1)[1].strip())
+        body_start = sep + 4
+        responses.append(json.loads(raw[body_start : body_start + length].decode("utf-8")))
+        idx = body_start + length
+
+    by_id = {r["id"]: r for r in responses if "id" in r}
+    assert by_id[1]["result"]["serverInfo"]["name"] == "ringstate-lsp"
+    assert "rolling_mean" in by_id[2]["result"]["contents"]["value"]
+    assert any(it["label"] == "rolling_mean" for it in by_id[3]["result"])
+    assert "rolling_mean" in by_id[4]["result"]["signatures"][0]["label"]
+    assert by_id[5]["result"] is None
+    assert by_id[6]["result"] is None
+    assert state["shutdown_requested"] is True
+    assert uri not in documents
+
+    diag_notifs = [r for r in responses if r.get("method") == "textDocument/publishDiagnostics"]
+    assert len(diag_notifs) == 3
+    assert diag_notifs[0]["params"]["diagnostics"] == []
+    assert any(d["code"] == "E202" for d in diag_notifs[1]["params"]["diagnostics"])
+    assert diag_notifs[2]["params"]["diagnostics"] == []
