@@ -500,4 +500,80 @@ export fut = lag($close, -1).over("symbol")
     assert len(offline_res.issues) > 0
 
 
+def test_resample_mtf_three_mode_parity_and_lean() -> None:
+    mtf_script = """
+schema {
+    timestamp: Datetime("ms")
+    symbol: String
+    close: Float64
+    volume: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+resample m5 = "5m" (session = "cn_a", align = "live", closed = "right", pre_open = "merge_first") {
+    let c = last($close)
+    let vwap = sum($close * $volume) / sum($volume)
+    export ma2 = rolling_mean(c, 2).over("symbol")
+    export rk = rank(vwap).over("timestamp")
+}
+
+resample m15 = "15m" (session = "cn_a", align = "closed", closed = "right", pre_open = "merge_first") {
+    let c = last($close)
+    export ma2 = rolling_mean(c, 2).over("symbol")
+    export rk = rank(c).over("timestamp")
+}
+
+export m5_ma2 = m5.ma2
+export m5_rk = m5.rk
+export m15_ma2 = m15.ma2
+export m15_rk = m15.rk
+export spread = ($close - m5.ma2) + m5.rk
+"""
+    # 2024-02-02 (Friday): 09:25 auction + 09:31..=10:00 (31 ticks x 2 symbols = 62 rows)
+    day_ms = 86_400_000
+    min_ms = 60_000
+    day = 19_755
+    times = [day * day_ms + (9 * 60 + 25) * min_ms] + [
+        day * day_ms + (9 * 60 + 30 + m) * min_ms for m in range(1, 31)
+    ]
+
+    ts_col: list[int] = []
+    sym_col: list[str] = []
+    close_col: list[float] = []
+    vol_col: list[float] = []
+    for ti, t in enumerate(times):
+        for si, sym in enumerate(("A", "B")):
+            ts_col.append(t)
+            sym_col.append(sym)
+            close_col.append(100.0 + si * 10.0 + ti * 0.5 + math.sin(ti * 0.4 + si))
+            vol_col.append(100.0 + ((ti * 7 + si * 11) % 40))
+
+    table = pa.table(
+        {
+            "timestamp": pa.array(ts_col, type=pa.timestamp("ms")),
+            "symbol": pa.array(sym_col, type=pa.string()),
+            "close": pa.array(close_col, type=pa.float64()),
+            "volume": pa.array(vol_col, type=pa.float64()),
+        }
+    )
+
+    plan = rs.compile(mtf_script)
+    assert plan.is_streaming is True
+    lean_res = plan.verify_lean()
+    assert isinstance(lean_res, rs.LeanVerification)
+    assert lean_res.passed is True
+    assert lean_res.issues == []
+
+    batch_out = rs.BatchEngine.build(plan).eval(table)
+    stream_out = rs.StreamEngine.build(plan).step(table)
+    live_out = rs.LiveEngine.build(plan).step(table)
+
+    assert batch_out.equals(stream_out)
+    assert batch_out.equals(live_out)
+    # After 10:00 (two closed 15m bars: 09:30-09:45 & 09:45-10:00), m15_ma2 must be populated
+    assert batch_out["m15_ma2"].to_pylist()[-1] is not None
+
+
+
 
