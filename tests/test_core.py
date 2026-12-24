@@ -575,5 +575,100 @@ export spread = ($close - m5.ma2) + m5.rk
     assert batch_out["m15_ma2"].to_pylist()[-1] is not None
 
 
+def test_viewgraph_extensions_three_mode_parity_and_lean() -> None:
+    vg_script = """
+schema {
+    timestamp: Datetime("ms")
+    symbol: String
+    sector: String
+    close: Float64
+    ret: Float64
+    volume: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+
+resample m5 = "5m" (align = "live") {
+    let c = last($close)
+    let v = mean($volume)
+    export ma2 = rolling_mean(c, 2).over("symbol")
+    export vol_m5 = v
+}
+
+group_view sector_idx (by = $sector) {
+    let s_ret = mean($ret)
+    let s_vol = sum($volume)
+    export mom = rolling_sum(s_ret, 3).over("sector")
+    export rk = rank(s_vol, pct = true).over("timestamp")
+}
+
+resample dv = dollar_bar($close * $volume, threshold = 20000.0, align = "live") {
+    let c = last($close)
+    export ma2 = rolling_mean(c, 2).over("symbol")
+}
+
+event_view big_vol (when = $volume > 1.15 * m5.vol_m5) {
+    export ev_ret = rolling_mean($ret, 3).over("symbol")
+}
+
+export sec_mom = sector_idx.mom
+export sec_rk = sector_idx.rk
+export dv_ma2 = dv.ma2
+export ev_ret = big_vol.ev_ret
+export alpha = ($close - dv.ma2) + fill_null(sector_idx.mom, 0.0) + fill_null(big_vol.ev_ret, 0.0)
+"""
+    day_ms = 86_400_000
+    min_ms = 60_000
+    day = 19_755
+    syms = [("A", "Tech"), ("B", "Tech"), ("C", "Fin"), ("D", None)]
+
+    ts_col: list[int] = []
+    sym_col: list[str] = []
+    sec_col: list[str | None] = []
+    close_col: list[float] = []
+    ret_col: list[float] = []
+    vol_col: list[float] = []
+
+    for m in range(1, 21):
+        t = day * day_ms + (9 * 60 + 30 + m) * min_ms
+        for si, (sym, sec) in enumerate(syms):
+            ts_col.append(t)
+            sym_col.append(sym)
+            sec_col.append(sec)
+            close_col.append(100.0 + si * 10.0 + m * 0.6)
+            ret_col.append(math.sin(m * 0.35 + si) * 0.02)
+            vol_col.append(220.0 if (m + si) % 3 == 0 else 80.0)
+
+    table = pa.table(
+        {
+            "timestamp": pa.array(ts_col, type=pa.timestamp("ms")),
+            "symbol": pa.array(sym_col, type=pa.string()),
+            "sector": pa.array(sec_col, type=pa.string()),
+            "close": pa.array(close_col, type=pa.float64()),
+            "ret": pa.array(ret_col, type=pa.float64()),
+            "volume": pa.array(vol_col, type=pa.float64()),
+        }
+    )
+
+    plan = rs.compile(vg_script)
+    assert plan.is_streaming is True
+    lean_res = plan.verify_lean()
+    assert isinstance(lean_res, rs.LeanVerification)
+    assert lean_res.passed is True
+    assert lean_res.issues == []
+
+    batch_out = rs.BatchEngine.build(plan).eval(table)
+    stream_out = rs.StreamEngine.build(plan).step(table)
+    live_out = rs.LiveEngine.build(plan).step(table)
+
+    assert batch_out.equals(stream_out)
+    assert batch_out.equals(live_out)
+    assert any(v is not None for v in batch_out["ev_ret"].to_pylist())
+    assert batch_out["dv_ma2"].to_pylist()[-1] is not None
+    # Entity D (null sector) must have null sector_idx outputs
+    assert batch_out["sec_mom"].to_pylist()[3] is None
+
+
+
 
 
