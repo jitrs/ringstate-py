@@ -669,6 +669,64 @@ export alpha = ($close - dv.ma2) + fill_null(sector_idx.mom, 0.0) + fill_null(bi
     assert batch_out["sec_mom"].to_pylist()[3] is None
 
 
+def test_stream_and_live_dumps_loads_bit_exact_and_errors() -> None:
+    script = """
+schema {
+    timestamp: Int64
+    symbol: String
+    close: Float64
+}
+key entity = "symbol"
+key time = "timestamp"
+export ema = ewm_mean($close, span = 4).over("symbol")
+export ma = rolling_mean($close, 3).over("symbol")
+export rk = rank(ema).over("timestamp")
+"""
+    plan = rs.compile(script)
+    ticks = [
+        pa.table(
+            {
+                "timestamp": pa.array([t, t], type=pa.int64()),
+                "symbol": pa.array(["A", "B"], type=pa.string()),
+                "close": pa.array([10.0 + t * 1.25, 20.0 + t * 0.75], type=pa.float64()),
+            }
+        )
+        for t in range(1, 9)
+    ]
+    full_table = pa.concat_tables(ticks)
+
+    ref_stream = rs.StreamEngine.build(plan).step(full_table)
+
+    # StreamEngine split-run: ticks 0..4 -> dumps() -> new + loads() -> ticks 4..8
+    s1 = rs.StreamEngine.build(plan)
+    head_s = s1.step(pa.concat_tables(ticks[:4]))
+    blob_s = s1.dumps()
+    assert isinstance(blob_s, bytes)
+    assert blob_s == s1.dumps()
+    s2 = rs.StreamEngine.build(plan)
+    s2.loads(blob_s)
+    tail_s = s2.step(pa.concat_tables(ticks[4:]))
+    assert pa.concat_tables([head_s, tail_s]).equals(ref_stream)
+
+    # LiveEngine split-run with uncommitted put rejection & corrupt payload rejection
+    l1 = rs.LiveEngine.build(plan)
+    head_l = l1.step(pa.concat_tables(ticks[:4]))
+    blob_l = l1.dumps()
+    assert blob_l == l1.dumps()
+
+    l1.put({"timestamp": 5, "symbol": "A", "close": 16.25})
+    with pytest.raises(rs.RingStateError):
+        l1.dumps()
+
+    l2 = rs.LiveEngine.build(plan)
+    with pytest.raises(rs.RingStateError):
+        l2.loads(blob_l[:-1])
+    l2.loads(blob_l)
+    tail_l = l2.step(pa.concat_tables(ticks[4:]))
+    assert pa.concat_tables([head_l, tail_l]).equals(ref_stream)
+
+
+
 
 
 
