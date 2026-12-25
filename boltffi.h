@@ -183,6 +183,8 @@ FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine6commit(uint64_t recei
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine9commit_at(uint64_t receiver, int64_t ts, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine4step(uint64_t receiver, const uint8_t *ipc_bytes_ptr, uintptr_t ipc_bytes_len, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine12num_entities(uint64_t receiver, uint64_t *return_out);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine5dumps(uint64_t receiver, FfiBuf_u8 *return_out);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine5loads(uint64_t receiver, const uint8_t *bytes_ptr, uintptr_t bytes_len);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine16input_schema_ipc(uint64_t receiver, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine17output_schema_ipc(uint64_t receiver, FfiBuf_u8 *return_out);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi10LiveEngine10entity_col(uint64_t receiver);
@@ -204,6 +206,8 @@ FfiBuf_u8 boltffi_method_class_13ringstate_ffi12StreamEngine17output_schema_ipc(
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi12StreamEngine10entity_col(uint64_t receiver);
 FfiBuf_u8 boltffi_method_class_13ringstate_ffi12StreamEngine8time_col(uint64_t receiver);
 uint64_t boltffi_method_class_13ringstate_ffi12StreamEngine4plan(uint64_t receiver);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi12StreamEngine5dumps(uint64_t receiver, FfiBuf_u8 *return_out);
+FfiBuf_u8 boltffi_method_class_13ringstate_ffi12StreamEngine5loads(uint64_t receiver, const uint8_t *bytes_ptr, uintptr_t bytes_len);
 FfiBuf_u8 boltffi_function_13ringstate_ffi7compile(const uint8_t *script_ptr, uintptr_t script_len, const uint8_t *options_ptr, uintptr_t options_len, uint64_t *return_out);
 FfiBuf_u8 boltffi_function_13ringstate_ffi11lsp_analyze(const uint8_t *script_ptr, uintptr_t script_len);
 FfiBuf_u8 boltffi_function_13ringstate_ffi12lsp_complete(const uint8_t *script_ptr, uintptr_t script_len, uint32_t byte_offset);

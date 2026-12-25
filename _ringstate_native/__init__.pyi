@@ -311,6 +311,10 @@ class LiveEngine:
         """
     def num_entities(self) -> int:
         """Number of distinct entities currently tracked in the live engine."""
+    def dumps(self) -> bytes:
+        """Serialize all committed live-engine state to a byte-deterministic binary snapshot."""
+    def loads(self, bytes: bytes) -> None:
+        """Atomically validate and restore live-engine state from a committed binary snapshot."""
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
     def output_schema_ipc(self) -> bytes:
@@ -379,6 +383,10 @@ class StreamEngine:
         """Configured timestamp column name."""
     def plan(self) -> Plan:
         """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
+    def dumps(self) -> bytes:
+        """Serialize all committed streaming state to a byte-deterministic binary snapshot."""
+    def loads(self, bytes: bytes) -> None:
+        """Atomically validate and restore streaming state from a binary snapshot."""
 
 
 

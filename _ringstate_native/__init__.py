@@ -485,6 +485,13 @@ def _boltffi_write_4184e9807b62824a(row_bytes) -> bytes:
 _native._register_wire_codec("write_4184e9807b62824a", _boltffi_write_4184e9807b62824a)
 
 
+def _boltffi_write_af047352c661dda4(bytes) -> bytes:
+    return _boltffi_wire_bytes(bytes)
+
+
+_native._register_wire_codec("write_af047352c661dda4", _boltffi_write_af047352c661dda4)
+
+
 
 class FfiConstValue:
     """Externally supplied compile-time constant value across the FFI boundary."""
@@ -1361,6 +1368,14 @@ class LiveEngine:
         """Number of distinct entities currently tracked in the live engine."""
         return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_num_entities(self))
 
+    def dumps(self) -> bytes:
+        """Serialize all committed live-engine state to a byte-deterministic binary snapshot."""
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_dumps(self))
+
+    def loads(self, bytes: bytes) -> None:
+        """Atomically validate and restore live-engine state from a committed binary snapshot."""
+        _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_loads(self, bytes))
+
     def input_schema_ipc(self) -> bytes:
         """Minimal required input schema serialized as a 0-row Arrow IPC stream."""
         return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_live_engine_input_schema_ipc(self))
@@ -1491,6 +1506,14 @@ class StreamEngine:
         """Return a reusable [`Plan`] handle sharing the compiled execution graph."""
         return Plan._from_handle(_native._boltffi_stream_engine_plan(self))
 
+    def dumps(self) -> bytes:
+        """Serialize all committed streaming state to a byte-deterministic binary snapshot."""
+        return _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_dumps(self))
+
+    def loads(self, bytes: bytes) -> None:
+        """Atomically validate and restore streaming state from a binary snapshot."""
+        _boltffi_call(_boltffi_read_34a7cde8603a4160, lambda: _native._boltffi_stream_engine_loads(self, bytes))
+
 
 
 
@@ -1522,7 +1545,7 @@ def lsp_signature_help(script: str, byte_offset: int) -> LspSignatureHelp | None
 
 MODULE_NAME = "_ringstate_native"
 PACKAGE_NAME = "ringstate_ffi"
-PACKAGE_VERSION = "0.1.5"
+PACKAGE_VERSION = "0.1.7"
 
 __all__ = [
     "MODULE_NAME",
